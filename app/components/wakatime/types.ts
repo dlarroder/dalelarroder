@@ -23,7 +23,7 @@ export interface UserStats {
 		date: string; // Best day (YYYY-MM-DD format)
 		text: string; // Human-readable best day
 		total_seconds: number; // Total logged time on best day (in seconds)
-	};
+	} | null; // null when there is no activity in the range
 	human_readable_daily_average: string; // Average coding activity per day (in human-readable format)
 	human_readable_total: string; // Total logged time in human-readable format
 	daily_average: number; // Average coding activity per day (in seconds)
