@@ -1,168 +1,114 @@
 'use client';
 
-import classNames from 'classnames';
-import { AnimatePresence, motion } from 'motion/react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import ActivityTooltip from './activity-tooltip';
 import type { ContributionCalendar } from './github';
+
+const CELL = 10;
+const GAP = 3;
+// "jan" needs about two weeks of room, so shorter months go unlabelled
+const MIN_LABEL_WEEKS = 3;
+
+interface HoveredDay {
+	count: number;
+	date: string;
+	x: number;
+	y: number;
+}
+
+interface WeeksProps {
+	contributions: ContributionCalendar;
+	onHover: (day: HoveredDay) => void;
+}
+
+// Memoised so moving across the days only redraws the tooltip
+const Weeks = memo(function Weeks({ contributions, onHover }: WeeksProps) {
+	const { weeks, colors } = contributions;
+
+	return weeks.map((week, index) => (
+		<div
+			key={week.firstDay}
+			// A year can start midweek, which leaves its first column short
+			className={`flex flex-col gap-[3px] ${index === 0 ? 'justify-end' : ''}`}
+		>
+			{week.contributionDays.map((day) => {
+				// GitHub's colors run from least to most, so a day's index is its level
+				const level =
+					day.contributionCount > 0 ? colors.indexOf(day.color) + 1 : 0;
+
+				return (
+					<span
+						key={day.date}
+						role='presentation'
+						onMouseEnter={(event) => {
+							const cell = event.currentTarget.getBoundingClientRect();
+							onHover({
+								count: day.contributionCount,
+								date: day.date,
+								x: cell.left + cell.width / 2,
+								y: cell.top,
+							});
+						}}
+						className='block size-2.5 rounded-[2px]'
+						style={{ backgroundColor: `var(--contribution-${level})` }}
+					/>
+				);
+			})}
+		</div>
+	));
+});
 
 interface Props {
 	contributions: ContributionCalendar;
 }
 
-const WEEK_GAP = 3;
-
-// Levels map onto the accent ramp in tailwind.css instead of GitHub's greens
-const contributionColor = (level: number) =>
-	`var(--contribution-${Math.max(0, Math.min(level, 4))})`;
-const WEEK_WIDTH = 12 + WEEK_GAP;
-
-interface HoveredCell {
-	count: number;
-	date: Date;
-	x: number;
-	y: number;
-}
-
 export default function Calendar({ contributions }: Props) {
-	const { weeks, months, colors } = contributions;
-	const [hoveredCell, setHoveredCell] = useState<HoveredCell | null>(null);
+	const [hovered, setHovered] = useState<HoveredDay | null>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
 
-	// A full year is wider than the page, so start at the most recent weeks.
+	// A full year is wider than a phone, so start at the most recent weeks.
 	// Switching years shows the skeleton, so this remounts for each year.
 	useLayoutEffect(() => {
 		const scroller = scrollRef.current;
 		if (scroller) scroller.scrollLeft = scroller.scrollWidth;
 	}, []);
 
-	const handleCellMouseEnter = (
-		e: React.MouseEvent<HTMLSpanElement>,
-		count: number,
-		date: Date,
-	) => {
-		const cellRect = e.currentTarget.getBoundingClientRect();
-		setHoveredCell({
-			count,
-			date,
-			x: cellRect.left + cellRect.width / 2,
-			y: cellRect.top,
-		});
-	};
-
 	return (
-		<div className='relative flex min-w-0 flex-1 flex-col space-y-2'>
-			{/* Cells drop in from above, so clip vertically and hide the bar to stop it flashing */}
+		<div>
 			<div
 				ref={scrollRef}
-				className='overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-				onScroll={() => setHoveredCell(null)}
+				// The tooltip is fixed to the screen, so it can't follow the cells
+				onScroll={() => setHovered(null)}
+				className='overflow-x-auto [scrollbar-width:none]'
 			>
-				<div className='flex w-max flex-col space-y-2'>
-					{/* Months can share a week, so labels may run past the grid and get clipped */}
-					<ul className='flex w-0 min-w-full gap-0.75 overflow-hidden text-sm dark:text-neutral-400'>
-						{months.map((month) => (
+				<div className='w-max'>
+					<ul
+						aria-hidden
+						className='flex w-0 min-w-full gap-[3px] overflow-hidden text-sm text-soft'
+					>
+						{contributions.months.map(({ firstDay, name, totalWeeks }) => (
 							<li
-								key={month.firstDay}
-								className={classNames(
-									'shrink-0',
-									month.totalWeeks < 2 && 'invisible',
-								)}
-								// Each week is a 12px column plus a 3px gap, so labels sit over their weeks
-								style={{ width: WEEK_WIDTH * month.totalWeeks - WEEK_GAP }}
+								key={firstDay}
+								className={`shrink-0 ${totalWeeks < MIN_LABEL_WEEKS ? 'invisible' : ''}`}
+								style={{ width: totalWeeks * (CELL + GAP) - GAP }}
 							>
-								{month.name}
+								{name.toLowerCase()}
 							</li>
 						))}
 					</ul>
-
 					<div
-						role='presentation'
-						className='flex gap-0.75'
-						onMouseLeave={() => setHoveredCell(null)}
+						role='img'
+						aria-label={`Contribution calendar, ${contributions.totalContributions} in total`}
+						className='mt-2 flex gap-[3px]'
+						onMouseLeave={() => setHovered(null)}
 					>
-						{weeks?.map((week) => (
-							<div key={week.firstDay}>
-								{week.contributionDays.map((contribution) => {
-									// GitHub's colors run from least to most, so a day's index is its level
-									const level =
-										contribution.contributionCount > 0
-											? colors.indexOf(contribution.color) + 1
-											: 0;
-
-									const randomizedDelay =
-										Math.random() * week.contributionDays.length * 0.2;
-
-									return (
-										<motion.span
-											key={contribution.date}
-											initial='initial'
-											animate='animate'
-											variants={{
-												initial: { opacity: 0, translateY: -20 },
-												animate: {
-													opacity: 1,
-													translateY: 0,
-													transition: { delay: randomizedDelay },
-												},
-											}}
-											onMouseEnter={(e) =>
-												handleCellMouseEnter(
-													e,
-													contribution.contributionCount,
-													new Date(contribution.date),
-												)
-											}
-											className='my-0.5 block h-3 w-3 rounded-xs cursor-default'
-											style={{ backgroundColor: contributionColor(level) }}
-										/>
-									);
-								})}
-							</div>
-						))}
+						<Weeks contributions={contributions} onHover={setHovered} />
 					</div>
 				</div>
 			</div>
-
-			<div className='flex flex-wrap items-center justify-between gap-2'>
-				<div className='flex items-center gap-2 text-sm'>
-					<span className='dark:text-neutral-400'>Less</span>
-					<ul className='flex gap-1'>
-						<motion.li
-							className='h-2.5 w-2.5 rounded-xs'
-							style={{ backgroundColor: contributionColor(0) }}
-						/>
-						{colors.map((item, index) => (
-							<motion.li
-								key={item}
-								initial='initial'
-								animate='animate'
-								variants={{
-									initial: { opacity: 0 },
-									animate: {
-										opacity: 1,
-										transition: { delay: index * 0.06 },
-									},
-								}}
-								className='h-2.5 w-2.5 rounded-xs'
-								style={{ backgroundColor: contributionColor(index + 1) }}
-							/>
-						))}
-					</ul>
-					<span>More</span>
-				</div>
-			</div>
-
 			<AnimatePresence>
-				{hoveredCell && (
-					<ActivityTooltip
-						key='activity-tooltip'
-						count={hoveredCell.count}
-						date={hoveredCell.date}
-						x={hoveredCell.x}
-						y={hoveredCell.y}
-					/>
-				)}
+				{hovered && <ActivityTooltip key='activity-tooltip' {...hovered} />}
 			</AnimatePresence>
 		</div>
 	);

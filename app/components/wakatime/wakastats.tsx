@@ -1,64 +1,39 @@
-import { format, secondsToMinutes } from 'date-fns';
-import AnimatedNumber from '../animated-number';
-import StatItem from '../stat-item';
-import { extractHoursAndMinutes, secondsToHours } from './utils';
+import StatItem, { StatList } from '../stat-item';
 import { getAllTimeStats, getStatsThisWeek } from './wakatime';
 
+const toHours = (seconds: number) => Math.round(seconds / 3600);
+
+const formatHours = (hours: number) =>
+	`${hours.toLocaleString('en-US')} ${hours === 1 ? 'hour' : 'hours'}`;
+
 export default async function WakaStats() {
-	const [allTimeStats, thisWeekStats] = await Promise.all([
+	const [allTime, thisWeek] = await Promise.all([
 		getAllTimeStats(),
 		getStatsThisWeek(),
 	]);
 
-	if (!allTimeStats || !thisWeekStats) {
+	if (!allTime) {
 		return null;
 	}
 
-	const { hours, minutes } = extractHoursAndMinutes(allTimeStats.text);
+	const weeklyAverage = toHours(thisWeek?.daily_average ?? 0);
 
 	return (
-		<section className='space-y-2'>
-			<div>
-				<h2 className='text-xl font-bold leading-8 tracking-tight text-gray-900 dark:text-gray-100'>
-					Wakatime
-				</h2>
-				<p className='text-gray-500 dark:text-gray-400 leading-4'>
-					Coding Stats
-				</p>
-			</div>
-			<div className='grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2'>
-				<StatItem title='All time'>
-					<AnimatedNumber number={hours} /> <span>hours </span>
-					<AnimatedNumber number={minutes} /> <span>minutes</span>
+		<section>
+			<h2 className='text-soft'>coding</h2>
+			<StatList>
+				<StatItem label='all time'>
+					{formatHours(Math.floor(allTime.total_seconds / 3600))}
 				</StatItem>
-				{thisWeekStats.best_day && (
-					<StatItem title='Best Day Coding'>
-						<span>{format(thisWeekStats.best_day.date, 'PP')} — </span>
-						<AnimatedNumber
-							number={secondsToHours(thisWeekStats.best_day.total_seconds)}
-						/>{' '}
-						<span>hours</span>
+				<StatItem label='on average'>
+					{formatHours(toHours(allTime.daily_average))} a day
+				</StatItem>
+				{weeklyAverage > 0 && (
+					<StatItem label='this week'>
+						{formatHours(weeklyAverage)} a day
 					</StatItem>
 				)}
-				<StatItem title='Daily Average'>
-					<AnimatedNumber number={secondsToHours(allTimeStats.daily_average)} />{' '}
-					<span>hours / </span>
-					<AnimatedNumber
-						number={secondsToMinutes(allTimeStats.daily_average)}
-					/>{' '}
-					<span>minutes</span>
-				</StatItem>
-				<StatItem title='Weekly Average'>
-					<AnimatedNumber
-						number={secondsToHours(thisWeekStats.daily_average)}
-					/>{' '}
-					<span>hours / </span>
-					<AnimatedNumber
-						number={secondsToMinutes(thisWeekStats.daily_average)}
-					/>{' '}
-					<span>minutes</span>
-				</StatItem>
-			</div>
+			</StatList>
 		</section>
 	);
 }

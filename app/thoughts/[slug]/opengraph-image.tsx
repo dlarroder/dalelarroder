@@ -23,7 +23,7 @@ export default async function Image(props: {
 	}
 
 	return renderShareImage({
-		kicker: ['thoughts', post.date],
 		title: post.title,
+		detail: post.date.toLowerCase(),
 	});
 }

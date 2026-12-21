@@ -2,251 +2,127 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-	*,
-	::after,
-	::before,
-	::backdrop,
-	::file-selector-button {
-		border-color: var(--color-gray-200, currentColor);
+/* Hover previews need a mouse and some width; everything else gets the
+   screenshots inline. The two variants are exact opposites. */
+@custom-variant mouse {
+	@media (width >= 40rem) and (hover: hover) {
+		@slot;
 	}
-
-	/* One visible keyboard focus style for every link, button and tab */
-	:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	/* Text without a size class follows the 14px base; rem spacing stays on 16px */
-	body {
-		font-size: var(--text-base);
+}
+@custom-variant touch {
+	@media (width < 40rem) or (hover: none) {
+		@slot;
 	}
 }
 
-/* Oxblood & gold. The accent lightens in dark mode so it keeps contrast on the off-black */
+/* Neutral greys only. Soft clears 4.5:1 on both the page and the tint */
 :root {
-	--accent: #8e2c3b;
-	--accent-fg: #faf8f4;
-	--accent-subtle: #f1dfe0;
-	--accent-2: #8a6a2c;
+	--bg: #fdfdfd;
+	--ink: #1c1d1f;
+	--soft: #63666a;
+	--line: #a3a7ac;
+	--tint: #f1f2f4;
 
-	/* Raised lifts code blocks and popovers off the page; sunk sits under inline code */
-	--surface-raised: #fffefb;
-	--surface-sunk: #f1ede6;
-
-	/* Contribution calendar: empty days, then four steps toward the accent */
-	--contribution-0: #e2dacd;
-	--contribution-1: color-mix(
-		in oklab,
-		var(--accent) 30%,
-		var(--contribution-0)
-	);
-	--contribution-2: color-mix(
-		in oklab,
-		var(--accent) 55%,
-		var(--contribution-0)
-	);
-	--contribution-3: color-mix(
-		in oklab,
-		var(--accent) 80%,
-		var(--contribution-0)
-	);
-	--contribution-4: var(--accent);
+	/* Contribution calendar: empty days, then four steps toward ink */
+	--contribution-0: #eeeff1;
+	--contribution-1: #cdd0d4;
+	--contribution-2: #9a9ea4;
+	--contribution-3: #62666c;
+	--contribution-4: #1c1d1f;
 }
 
 .dark {
-	--accent: #e08592;
-	--accent-fg: #15120f;
-	--accent-subtle: #3a1d21;
-	--accent-2: #d4b06a;
+	--bg: #161718;
+	--ink: #ededee;
+	--soft: #9a9da1;
+	--line: #6a6e73;
+	--tint: #222427;
 
-	--surface-raised: #201c19;
-	--surface-sunk: #0f0d0b;
-
-	--contribution-0: #2e2925;
+	--contribution-0: #222427;
+	--contribution-1: #44474b;
+	--contribution-2: #73777c;
+	--contribution-3: #abaeb3;
+	--contribution-4: #ededee;
 }
 
 @theme inline {
-	--color-accent: var(--accent);
-	--color-accent-fg: var(--accent-fg);
-	--color-accent-subtle: var(--accent-subtle);
-	--color-accent-2: var(--accent-2);
-	--color-raised: var(--surface-raised);
-	--color-sunk: var(--surface-sunk);
+	--color-bg: var(--bg);
+	--color-ink: var(--ink);
+	--color-soft: var(--soft);
+	--color-line: var(--line);
+	--color-tint: var(--tint);
 
-	/* Warm off-white and off-black, so every bg-white / text-black follows */
-	--color-white: #faf8f4;
-	--color-black: #15120f;
+	--font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+	--font-serif: var(--font-caslon), ui-serif, Georgia, serif;
+}
 
-	/* Warm grays replace Tailwind's cool ones; neutral shares the scale */
-	--color-gray-50: #f3efe8;
-	--color-gray-100: #ece6dc;
-	--color-gray-200: #e2dacd;
-	--color-gray-300: #cfc5b6;
-	--color-gray-400: #a39a8f;
-	--color-gray-500: #776e64;
-	--color-gray-600: #5c544c;
-	--color-gray-700: #463f39;
-	--color-gray-800: #2e2925;
-	--color-gray-900: #1f1b18;
-	--color-gray-950: #191613;
-	--color-neutral-50: var(--color-gray-50);
-	--color-neutral-100: var(--color-gray-100);
-	--color-neutral-200: var(--color-gray-200);
-	--color-neutral-300: var(--color-gray-300);
-	--color-neutral-400: var(--color-gray-400);
-	--color-neutral-500: var(--color-gray-500);
-	--color-neutral-600: var(--color-gray-600);
-	--color-neutral-700: var(--color-gray-700);
-	--color-neutral-800: var(--color-gray-800);
-	--color-neutral-900: var(--color-gray-900);
-	--color-neutral-950: var(--color-gray-950);
-
-	/* Every step sits 2px below Tailwind's default, so text-base is 14px */
-	--text-xs: 0.625rem;
-	--text-sm: 0.75rem;
-	--text-base: 0.875rem;
-	--text-lg: 1rem;
-	--text-xl: 1.125rem;
-	--text-2xl: 1.375rem;
-	--text-3xl: 1.75rem;
-	--text-4xl: 2.125rem;
-	--text-5xl: 2.875rem;
-	--text-6xl: 3.625rem;
-	--text-7xl: 4.375rem;
-	--text-8xl: 5.875rem;
-	--text-9xl: 7.875rem;
-
-	--animate-first: moveVertical 30s ease infinite;
-	--animate-second: moveInCircle 20s reverse infinite;
-	--animate-third: moveInCircle 40s linear infinite;
-	--animate-fourth: moveHorizontal 40s ease infinite;
-	--animate-fifth: moveInCircle 20s ease infinite;
-
-	@keyframes moveHorizontal {
-		0% {
-			transform: translateX(-50%) translateY(-10%);
-		}
-		50% {
-			transform: translateX(50%) translateY(10%);
-		}
-		100% {
-			transform: translateX(-50%) translateY(-10%);
-		}
+@layer base {
+	body {
+		background-color: var(--bg);
+		color: var(--ink);
 	}
 
-	@keyframes moveInCircle {
-		0% {
-			transform: rotate(0deg);
-		}
-		50% {
-			transform: rotate(180deg);
-		}
-		100% {
-			transform: rotate(360deg);
-		}
+	::selection {
+		background-color: var(--ink);
+		color: var(--bg);
 	}
 
-	@keyframes moveVertical {
-		0% {
-			transform: translateY(-50%);
-		}
-		50% {
-			transform: translateY(50%);
-		}
-		100% {
-			transform: translateY(-50%);
+	button {
+		cursor: pointer;
+	}
+
+	/* One visible keyboard focus style for every link and button */
+	:focus-visible {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 4px;
+		border-radius: 1px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		body {
+			transition:
+				background-color 0.3s,
+				color 0.3s;
 		}
 	}
 }
 
-html::-webkit-scrollbar {
-	display: none;
+@layer components {
+	/* Always underlined, so links read as links; hover only darkens the line */
+	.link {
+		text-decoration: underline 1px var(--line);
+		text-underline-offset: 4px;
+		@apply motion-safe:transition-[text-decoration-color,color] motion-safe:duration-200;
+	}
+
+	.link:hover,
+	.link:focus-visible,
+	[data-current] .row-link,
+	li:hover .row-link {
+		text-decoration-color: currentColor;
+	}
+
+	/* Stretches over its relative row, so the description is clickable too */
+	.row-link::after {
+		content: "";
+		position: absolute;
+		inset: -6px 0;
+	}
 }
 
-/* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
-input:-webkit-autofill,
-input:-webkit-autofill:focus {
-	transition:
-		background-color 600000s 0s,
-		color 600000s 0s;
-}
-
-/* Faint hairline at rest; on hover an accent underline draws across it */
-.underline-magical {
-	text-decoration: none;
-	background-image:
-		linear-gradient(var(--color-gray-200), var(--color-gray-200)),
-		linear-gradient(var(--accent), var(--accent));
-	background-repeat: no-repeat;
-	background-position:
-		0 100%,
-		0 100%;
-	background-size:
-		100% 1px,
-		0 2px;
-	@apply motion-safe:transition-[background-size,color] motion-safe:duration-300 motion-safe:ease-out;
-}
-
-.dark .underline-magical {
-	background-image:
-		linear-gradient(var(--color-gray-700), var(--color-gray-700)),
-		linear-gradient(var(--accent), var(--accent));
-}
-
-.underline-magical:hover,
-.underline-magical:focus-visible {
-	color: var(--accent);
-	background-size:
-		100% 1px,
-		100% 2px;
-}
-
-.horizontal-underline {
-	border-bottom-width: 0;
-	background-image:
-		linear-gradient(transparent, transparent),
-		linear-gradient(var(--accent), var(--accent));
-	background-size: 0 3px;
-	background-position: 0 100%;
-	background-repeat: no-repeat;
-	transition: background-size 0.2s ease-out;
-}
-
-.horizontal-underline:hover {
-	background-size: 100% 3px;
-	background-position: 0 100%;
-}
-
-.horizontal-underline-active {
-	background-size: 100% 3px;
-	background-position: 0 100%;
-}
-
-/* Code blocks sit on the raised surface with a hairline and a soft shadow */
 [data-rehype-pretty-code-figure] {
-	@apply overflow-hidden rounded-md border border-gray-200 shadow-[0_1px_2px_rgb(70_45_25/0.07)] dark:border-gray-800 dark:shadow-[0_1px_2px_rgb(0_0_0/0.35)];
+	@apply mt-5 overflow-hidden rounded-[10px] bg-tint;
 }
 
 /* Code block filename, from ```lang title="..." in MDX */
 [data-rehype-pretty-code-title] {
-	@apply border-b border-gray-200 bg-sunk px-4 py-2 font-mono text-sm text-gray-600 dark:border-gray-800 dark:text-gray-400;
+	@apply px-5 pt-4 font-mono text-sm text-soft;
 }
 
 /* Code blocks carry both themes as CSS variables; pick one per site theme */
 [data-rehype-pretty-code-figure] pre {
 	@apply rounded-none;
 	color: var(--shiki-light);
-	background-color: var(--surface-raised);
 }
 
 [data-rehype-pretty-code-figure] pre span {
@@ -261,49 +137,4 @@ input:-webkit-autofill:focus {
 .dark [data-rehype-pretty-code-figure] pre span {
 	color: var(--shiki-dark);
 	font-style: var(--shiki-dark-font-style);
-}
-
-[data-radix-tooltip-content] {
-	transform-origin: var(--radix-tooltip-content-transform-origin);
-}
-
-#nprogress .bar {
-	background: var(--accent);
-	height: 4px;
-}
-
-.intro-text {
-	transition: opacity 0.4s;
-}
-
-/* ViewTransition API Animations for Theme Toggle */
-html {
-	view-transition-name: theme;
-}
-
-::view-transition-old(theme),
-::view-transition-new(theme) {
-	animation: none;
-	mix-blend-mode: normal;
-}
-
-/* Circle animation from top-right */
-::view-transition-new(theme) {
-	clip-path: circle(0% at top right);
-	animation: circle-top-right 0.5s ease-out;
-	animation-fill-mode: both;
-	transform-origin: top right;
-}
-
-::view-transition-old(theme) {
-	z-index: -1;
-}
-
-@keyframes circle-top-right {
-	from {
-		clip-path: circle(0% at top right);
-	}
-	to {
-		clip-path: circle(150% at top right);
-	}
 }

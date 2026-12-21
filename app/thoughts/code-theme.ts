@@ -1,8 +1,7 @@
 import type { ThemeRegistration } from 'shiki';
 
-// Oxblood & gold syntax colours, matching the site palette in tailwind.css.
-// Backgrounds come from --surface-raised there, so only token colours matter here.
-// Every colour clears 4.5:1 on its theme's raised surface.
+// Greys only, matching tailwind.css: comments are soft, names and keywords ink.
+// The background is --tint there, and every colour clears 4.5:1 on it.
 interface Palette {
 	foreground: string;
 	comment: string;
@@ -108,24 +107,24 @@ function createTheme(
 	};
 }
 
-export const codeThemeLight = createTheme('oxblood-light', 'light', {
-	foreground: '#1f1b18',
-	comment: '#776e64',
-	keyword: '#8e2c3b',
-	string: '#8a6a2c',
-	func: '#512328',
-	type: '#74561f',
-	attribute: '#5c544c',
-	punctuation: '#5c544c',
+export const codeThemeLight = createTheme('mono-light', 'light', {
+	foreground: '#3a3c3f',
+	comment: '#63666a',
+	keyword: '#1c1d1f',
+	string: '#4d5054',
+	func: '#1c1d1f',
+	type: '#1c1d1f',
+	attribute: '#4d5054',
+	punctuation: '#5a5d61',
 });
 
-export const codeThemeDark = createTheme('oxblood-dark', 'dark', {
-	foreground: '#ece6dc',
-	comment: '#8f867b',
-	keyword: '#e08592',
-	string: '#d4b06a',
-	func: '#e7babb',
-	type: '#e0c08a',
-	attribute: '#b3a99c',
-	punctuation: '#a39a8f',
+export const codeThemeDark = createTheme('mono-dark', 'dark', {
+	foreground: '#d3d5d7',
+	comment: '#9a9da1',
+	keyword: '#ededee',
+	string: '#b9bcbf',
+	func: '#ededee',
+	type: '#ededee',
+	attribute: '#b9bcbf',
+	punctuation: '#a6a9ad',
 });

@@ -1,20 +1,14 @@
-import SectionContainer from 'app/components/layouts/section-container';
 import Link from 'next/link';
+import PageShell from './components/layouts/page-shell';
 
-export default function FourZeroFour() {
+export default function NotFound() {
 	return (
-		<SectionContainer>
-			<div className='h-[calc(100vh-268px)] flex flex-col items-center justify-center space-y-4'>
-				<h1 className='text-4xl font-extrabold leading-10 tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl sm:leading-none md:text-6xl'>
-					404
-				</h1>
-				<p className='text-lg leading-7 text-gray-500 dark:text-gray-400'>
-					Looks like you&apos;re lost.
-				</p>
-				<Link href='/' className='underline-magical'>
-					Go back home
+		<PageShell title='nothing here'>
+			<p className='mt-5'>
+				<Link href='/' className='link'>
+					go home
 				</Link>
-			</div>
-		</SectionContainer>
+			</p>
+		</PageShell>
 	);
 }

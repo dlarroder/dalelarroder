@@ -1,21 +1,27 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { format, parseISO } from 'date-fns';
+import { motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 
 interface Props {
 	count: number;
-	date: Date;
+	date: string;
 	x: number;
 	y: number;
 }
 
 export default function ActivityTooltip({ count, date, x, y }: Props) {
-	const formattedDate = date.toLocaleDateString('en-US', {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-	});
+	const prefersReducedMotion = useReducedMotion();
+	const slide = prefersReducedMotion
+		? { duration: 0 }
+		: { type: 'spring' as const, stiffness: 500, damping: 40 };
+	// GitHub's dates have no time zone; `new Date` would read them as UTC and
+	// show the day before anywhere west of it
+	const formattedDate = format(
+		parseISO(date.slice(0, 10)),
+		'MMM d, yyyy',
+	).toLowerCase();
 
 	return createPortal(
 		<motion.div
@@ -30,26 +36,21 @@ export default function ActivityTooltip({ count, date, x, y }: Props) {
 			animate={{ left: x, top: y, opacity: 1, scale: 1 }}
 			exit={{ opacity: 0, scale: 0.95 }}
 			transition={{
-				left: { type: 'spring', stiffness: 500, damping: 40 },
-				top: { type: 'spring', stiffness: 500, damping: 40 },
+				left: slide,
+				top: slide,
 				opacity: { duration: 0.1 },
 				scale: { duration: 0.1 },
 			}}
 		>
-			<div className='relative rounded-lg border border-gray-200 bg-raised px-3 py-1.5 text-sm shadow-[0_4px_16px_rgb(70_45_25/0.07)] dark:border-gray-800 dark:shadow-[0_4px_16px_rgb(0_0_0/0.35)]'>
-				<span className='font-semibold text-black dark:text-white'>
-					{count} contributions
-				</span>
-				<span className='text-gray-500 dark:text-gray-400'>
-					{' '}
-					· {formattedDate}
-				</span>
+			<div className='relative rounded-lg bg-ink px-3 py-1.5 text-sm text-bg'>
+				{count} {count === 1 ? 'contribution' : 'contributions'},{' '}
+				{formattedDate}
 				<div
 					className='absolute left-1/2 bottom-0 translate-y-full -translate-x-1/2 w-0 h-0'
 					style={{
 						borderLeft: '5px solid transparent',
 						borderRight: '5px solid transparent',
-						borderTop: '5px solid var(--surface-raised)',
+						borderTop: '5px solid var(--ink)',
 					}}
 				/>
 			</div>

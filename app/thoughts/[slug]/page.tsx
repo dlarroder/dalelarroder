@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import BackNavigation from '../../components/layouts/back-navigation';
+import PageShell from '../../components/layouts/page-shell';
 import { MDX } from '../../components/mdx';
 import { getPost, getPostSlugs } from '../utils';
-import PageTitle from './page-title';
 import TableOfContents from './table-of-contents';
 import TableOfContentsMobile from './table-of-contents-mobile';
 
@@ -63,38 +62,26 @@ export default async function Blog(props: {
 	const showToc = post.headings.length >= 2;
 
 	return (
-		<>
-			<section>
-				{/* From xl up, Back moves into the left rail */}
-				<BackNavigation className='xl:hidden' />
-				<div className='mt-8 xl:mt-0'>
-					<PageTitle>{post.title}</PageTitle>
-				</div>
-				<div className='flex justify-between items-center mt-2 text-sm'>
-					<time
-						dateTime={post.publishedAt}
-						className='text-sm text-neutral-600 dark:text-neutral-400'
-					>
-						{post.date}
-					</time>
-					{post.archived && (
-						<span className='text-sm text-neutral-500'>archived</span>
-					)}
-				</div>
-			</section>
-			{/* Long prose needs more air above headings than the shared MDX styles,
-			    which /uses also uses for its tighter list sections */}
-			<article className='[&>h2]:pt-6 [&>h3]:pt-4 [&>h4]:pt-4'>
+		<PageShell>
+			<h1 className='mt-7 text-balance font-serif text-[27px] leading-[34px] italic tracking-[-0.015em] sm:text-[30px] sm:leading-[38px]'>
+				{post.title}
+			</h1>
+			<div className='mt-2 flex max-w-[644px] justify-between text-soft'>
+				<time dateTime={post.publishedAt}>{post.date.toLowerCase()}</time>
+				{post.archived && <span>archived</span>}
+			</div>
+			<article className='mt-14 max-w-[644px] leading-[26.4px]'>
 				<MDX code={post.mdx} />
 			</article>
-			{/* Fills the left gutter, which only fits from xl up */}
-			<aside className='fixed top-18 left-8 hidden max-h-[calc(100svh-6rem)] w-52 flex-col gap-16 overflow-y-auto xl:flex 2xl:left-16'>
-				<BackNavigation compact />
-				{showToc && <TableOfContents headings={post.headings} />}
-			</aside>
 			{showToc && (
-				<TableOfContentsMobile title={post.title} headings={post.headings} />
+				<>
+					{/* The left gutter only fits the list from this width up */}
+					<aside className='fixed top-32 left-8 hidden max-h-[calc(100svh-10rem)] w-[190px] overflow-y-auto min-[1240px]:block'>
+						<TableOfContents headings={post.headings} />
+					</aside>
+					<TableOfContentsMobile title={post.title} headings={post.headings} />
+				</>
 			)}
-		</>
+		</PageShell>
 	);
 }

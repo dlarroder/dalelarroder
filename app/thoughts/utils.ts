@@ -3,7 +3,7 @@ import { allPosts } from 'content-collections';
 export type PostSummary = {
 	slug: string;
 	title: string;
-	summary: string;
+	blurb: string;
 	publishedAt: string;
 	date: string;
 };
@@ -17,10 +17,10 @@ export function getPosts(): PostSummary[] {
 					new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
 			)
 			// Only what the listing needs, so compiled MDX never reaches the client
-			.map(({ slug, title, summary, publishedAt, date }) => ({
+			.map(({ slug, title, blurb, publishedAt, date }) => ({
 				slug,
 				title,
-				summary,
+				blurb,
 				publishedAt,
 				date,
 			}))

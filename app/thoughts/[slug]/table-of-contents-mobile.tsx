@@ -21,7 +21,7 @@ function ProgressRing() {
 				r={8}
 				fill='none'
 				strokeWidth={2}
-				className='stroke-gray-200 dark:stroke-gray-300/20'
+				className='stroke-line/40'
 			/>
 			<motion.circle
 				cx={10}
@@ -30,7 +30,7 @@ function ProgressRing() {
 				fill='none'
 				strokeWidth={2}
 				strokeLinecap='round'
-				className='stroke-accent'
+				className='stroke-ink'
 				style={{ pathLength: scrollYProgress }}
 			/>
 		</svg>
@@ -98,14 +98,14 @@ export default function TableOfContentsMobile({
 					animate={{ opacity: 1, y: 0 }}
 					exit={{ opacity: 0, y: -12 }}
 					transition={{ duration: 0.2, ease: 'easeOut' }}
-					className='fixed inset-x-4 top-4 z-40 mx-auto max-w-sm overflow-hidden rounded-2xl border border-gray-200 bg-raised/80 shadow-lg backdrop-blur-md dark:border-gray-800 xl:hidden'
+					className='fixed inset-x-4 top-4 z-40 mx-auto max-w-sm overflow-hidden rounded-[10px] bg-tint min-[1240px]:hidden'
 				>
 					<button
 						type='button'
 						onClick={() => setOpen((value) => !value)}
 						aria-expanded={open}
 						aria-controls='mobile-toc'
-						className='flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-gray-100'
+						className='flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium focus-visible:-outline-offset-4'
 					>
 						<ProgressRing />
 						<span className={classNames('flex-1', !open && 'truncate')}>
@@ -151,9 +151,7 @@ export default function TableOfContentsMobile({
 												}
 												className={classNames(
 													'block truncate py-1.5 pl-8',
-													section.id === currentId
-														? 'text-accent'
-														: 'text-gray-500 dark:text-gray-400',
+													section.id === currentId ? 'text-ink' : 'text-soft',
 												)}
 											>
 												{section.text}

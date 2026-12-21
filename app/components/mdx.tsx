@@ -5,12 +5,10 @@ import type { ComponentPropsWithoutRef } from 'react';
 type HeadingProps = ComponentPropsWithoutRef<'h1'>;
 type ParagraphProps = ComponentPropsWithoutRef<'p'>;
 type ListProps = ComponentPropsWithoutRef<'ol'>;
-type ListItemProps = ComponentPropsWithoutRef<'li'>;
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
 type BlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
 
-const h2ClassName =
-	'text-xl md:text-2xl font-bold pt-2 text-gray-900 dark:text-gray-100 scroll-mt-20';
+const h2ClassName = 'mt-16 font-medium first:mt-0 scroll-mt-20';
 
 export const components = {
 	// The page title is the only h1, so a `#` heading in a post renders as h2
@@ -25,53 +23,37 @@ export const components = {
 		</h2>
 	),
 	h3: ({ children, ...props }: HeadingProps) => (
-		<h3
-			className='text-lg md:text-xl font-semibold pt-2 text-gray-900 dark:text-gray-100 scroll-mt-20'
-			{...props}
-		>
+		<h3 className='mt-10 font-medium first:mt-0 scroll-mt-20' {...props}>
 			{children}
 		</h3>
 	),
 	h4: ({ children, ...props }: HeadingProps) => (
-		<h4
-			className='text-base md:text-lg font-semibold pt-2 text-gray-900 dark:text-gray-100'
-			{...props}
-		>
+		<h4 className='mt-8 text-soft first:mt-0 scroll-mt-20' {...props}>
 			{children}
 		</h4>
 	),
 	ol: (props: ListProps) => (
 		<ol
-			className='list-decimal py-2 pl-5 text-gray-900 in-[li]:py-0 dark:text-gray-100'
+			className='mt-5 list-decimal space-y-2 pl-5 marker:text-soft in-[li]:mt-2'
 			{...props}
 		/>
 	),
 	ul: (props: ListProps) => (
 		<ul
-			className='list-disc py-2 pl-5 text-gray-900 in-[li]:py-0 dark:text-gray-100'
+			className='mt-5 list-disc space-y-2 pl-5 marker:text-soft in-[li]:mt-2'
 			{...props}
 		/>
 	),
-	li: (props: ListItemProps) => (
-		<li className='py-0.5 text-gray-900 dark:text-gray-100' {...props} />
-	),
-	em: (props: ComponentPropsWithoutRef<'em'>) => (
-		<em className='font-medium' {...props} />
-	),
 	strong: (props: ComponentPropsWithoutRef<'strong'>) => (
-		<strong className='font-bold text-gray-900 dark:text-gray-100' {...props} />
+		<strong className='font-medium' {...props} />
 	),
 	p: ({ children, ...props }: ParagraphProps) => (
-		<p
-			className='leading-snug text-gray-900 dark:text-gray-100 py-2'
-			{...props}
-		>
+		<p className='mt-5 text-pretty first:mt-0 [&_img]:rounded-lg' {...props}>
 			{children}
 		</p>
 	),
 	a: ({ href, children, ...props }: AnchorProps) => {
-		const className =
-			'underline-magical cursor-pointer text-gray-900 dark:text-gray-100';
+		const className = 'link';
 
 		if (href?.startsWith('/')) {
 			return (
@@ -107,18 +89,15 @@ export const components = {
 			return <code {...props} />;
 		}
 		return (
-			<code
-				className='rounded-sm bg-sunk px-1 py-0.5 text-accent-2 text-sm'
-				{...props}
-			/>
+			<code className='rounded-sm bg-tint px-1.5 py-0.5 text-sm' {...props} />
 		);
 	},
 	pre: (props: ComponentPropsWithoutRef<'pre'>) => (
-		<pre className='p-4 rounded-md overflow-x-auto text-sm' {...props} />
+		<pre className='overflow-x-auto p-4 text-sm leading-6 sm:p-5' {...props} />
 	),
 	blockquote: (props: BlockquoteProps) => (
 		<blockquote
-			className='ml-[0.075em] border-l-3 border-gray-300 pl-4 text-gray-600 dark:border-gray-600 dark:text-gray-400 [&_p]:text-inherit'
+			className='mt-5 border-line border-l pl-5 text-soft'
 			{...props}
 		/>
 	),

@@ -1,8 +1,4 @@
-import {
-	defineCollection,
-	defineConfig,
-	defineSingleton,
-} from '@content-collections/core';
+import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX, type Options } from '@content-collections/mdx';
 import { format, parseISO } from 'date-fns';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -30,7 +26,10 @@ const posts = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		publishedAt: z.iso.date(),
+		// Search engines and link previews
 		summary: z.string().default(''),
+		// The short line shown under the title on the site
+		blurb: z.string().default(''),
 		draft: z.boolean().default(false),
 		// Still reachable by URL, but left out of the listing, sitemap and search
 		archived: z.boolean().default(false),
@@ -50,17 +49,6 @@ const posts = defineCollection({
 	},
 });
 
-const usesPage = defineSingleton({
-	name: 'usesPage',
-	filePath: 'app/uses/content.mdx',
-	schema: z.object({
-		content: z.string(),
-	}),
-	transform: async (document, context) => ({
-		mdx: await compileMDX(context, document, mdxOptions),
-	}),
-});
-
 export default defineConfig({
-	content: [posts, usesPage],
+	content: [posts],
 });

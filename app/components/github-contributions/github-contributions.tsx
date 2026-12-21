@@ -1,17 +1,56 @@
-import Contributions from './contributions';
+'use client';
+
+import { useState } from 'react';
+import useSWR from 'swr';
+import Calendar from './calendar';
+import type { ContributionCalendar } from './github';
+import GithubCalendarSkeleton from './github-calendar-skeleton';
+import GithubStats from './github-stats';
+import YearSelect from './year-select';
+
+const fetcher = async (url: string): Promise<ContributionCalendar> => {
+	const res = await fetch(url);
+
+	if (!res.ok) {
+		throw new Error(`Failed to load contributions (${res.status})`);
+	}
+
+	return res.json();
+};
 
 export default function GithubContributions() {
+	const thisYear = new Date().getFullYear();
+	const [year, setYear] = useState(thisYear);
+
+	const { data: contributions, error } = useSWR(
+		`/api/github-contributions?year=${year}`,
+		fetcher,
+	);
+
+	const failed = error && !contributions;
+
+	// Nothing to show at all. An earlier year that fails keeps the section, so
+	// the visitor can pick another one.
+	if (failed && year === thisYear) return null;
+
 	return (
-		<section className='space-y-2'>
-			<div>
-				<h2 className='text-xl font-bold leading-8 tracking-tight text-gray-900 dark:text-gray-100'>
-					GitHub
-				</h2>
-				<p className='text-gray-500 dark:text-gray-400 leading-4'>
-					Contributions Stats
-				</p>
+		<section>
+			<div className='mb-6 flex flex-wrap items-center justify-between gap-x-6'>
+				<h2 className='text-soft'>github</h2>
+				<YearSelect selectedYear={year} onYearChange={setYear} />
 			</div>
-			<Contributions />
+			{failed ? (
+				<p className='text-soft'>couldn&apos;t load {year}.</p>
+			) : (
+				<>
+					{contributions ? (
+						<Calendar key={year} contributions={contributions} />
+					) : (
+						<GithubCalendarSkeleton />
+					)}
+					<GithubStats contributions={contributions} />
+				</>
+			)}
 		</section>
 	);
 }

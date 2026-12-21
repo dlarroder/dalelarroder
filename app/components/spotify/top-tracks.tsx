@@ -40,21 +40,18 @@ async function fetchTopTracks(): Promise<Song[] | null> {
 export default async function TopTracks() {
 	const topTracks = await fetchTopTracks();
 
-	if (!topTracks) {
+	if (!topTracks?.length) {
 		return null;
 	}
 
 	return (
 		<section>
-			<div>
-				<h2 className='text-xl font-bold leading-8 tracking-tight text-gray-900 dark:text-gray-100'>
-					Spotify
-				</h2>
-				<p className='text-gray-500 dark:text-gray-400 leading-4'>On repeat</p>
-			</div>
-			{topTracks.map((track, index) => (
-				<Track ranking={index + 1} key={track.songUrl} track={track} />
-			))}
+			<h2 className='mb-6 text-soft'>on repeat</h2>
+			<ol className='space-y-5'>
+				{topTracks.map((track) => (
+					<Track key={track.songUrl} track={track} />
+				))}
+			</ol>
 		</section>
 	);
 }

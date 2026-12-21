@@ -1,6 +1,5 @@
 'use client';
 
-import { useLenis } from 'lenis/react';
 import { type MouseEvent, useEffect, useState } from 'react';
 
 // Matches the headings' scroll-mt-20, so a section counts once it clears the top
@@ -70,16 +69,17 @@ export function useActiveHeadings(ids: string[]) {
 	return range;
 }
 
-// Lenis owns the scroll, so hash links go through it instead of jumping natively
+// Smooth unless the visitor prefers less motion. scrollIntoView already applies
+// the heading's scroll margin, and replaceState keeps Back pointing at the list.
 export function useScrollToHeading() {
-	const lenis = useLenis();
-
 	return (event: MouseEvent<HTMLAnchorElement>, id: string) => {
 		const target = document.getElementById(id);
-		if (!lenis || !target) return;
+		if (!target) return;
 		event.preventDefault();
-		// Lenis already applies the heading's scroll-margin-top
-		lenis.scrollTo(target);
+		const reduceMotion = window.matchMedia(
+			'(prefers-reduced-motion: reduce)',
+		).matches;
+		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
 		history.replaceState(null, '', `#${id}`);
 	};
 }
