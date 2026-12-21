@@ -1,20 +1,18 @@
-import Header from '../components/header';
-import PageContainer from '../components/layouts/page-container';
+import PageShell from '../components/layouts/page-shell';
 import { Thoughts } from '../components/thoughts';
 import { getPosts } from './utils';
 
+const intro = 'notes on things i had to figure out.';
+
 export const metadata = {
 	title: 'Thoughts',
-	description: 'My Thoughts - Dale Larroder',
+	description: intro,
 };
 
 export default function ThoughtsPage() {
-	const posts = getPosts();
-
 	return (
-		<PageContainer>
-			<Header title='Thoughts' />
-			<Thoughts posts={posts} />
-		</PageContainer>
+		<PageShell title='thoughts' intro={intro} current='thoughts'>
+			<Thoughts posts={getPosts()} />
+		</PageShell>
 	);
 }

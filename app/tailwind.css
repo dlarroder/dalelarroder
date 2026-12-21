@@ -111,7 +111,7 @@
 }
 
 [data-rehype-pretty-code-figure] {
-	@apply overflow-hidden rounded-[10px] bg-tint;
+	@apply mt-5 overflow-hidden rounded-[10px] bg-tint;
 }
 
 /* Code block filename, from ```lang title="..." in MDX */

@@ -14,7 +14,7 @@ export default function TableOfContents({
 
 	return (
 		<nav aria-label='Table of contents' className='text-sm'>
-			<ol className='space-y-1'>
+			<ol className='space-y-1.5'>
 				{headings.map((heading, index) => {
 					const active =
 						range !== null && index >= range.start && index <= range.end;
@@ -25,10 +25,8 @@ export default function TableOfContents({
 								onClick={(event) => scrollToHeading(event, heading.id)}
 								aria-current={active ? 'location' : undefined}
 								className={classNames(
-									'block py-0.5 leading-snug motion-safe:transition-colors',
-									active
-										? 'text-gray-900 dark:text-gray-100'
-										: 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100',
+									'block py-0.5 leading-5 motion-safe:transition-colors',
+									active ? 'text-ink' : 'text-soft hover:text-ink',
 								)}
 							>
 								{heading.text}

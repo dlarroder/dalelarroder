@@ -1,8 +1,4 @@
-import {
-	defineCollection,
-	defineConfig,
-	defineSingleton,
-} from '@content-collections/core';
+import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX, type Options } from '@content-collections/mdx';
 import { format, parseISO } from 'date-fns';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -53,17 +49,6 @@ const posts = defineCollection({
 	},
 });
 
-const usesPage = defineSingleton({
-	name: 'usesPage',
-	filePath: 'app/uses/content.mdx',
-	schema: z.object({
-		content: z.string(),
-	}),
-	transform: async (document, context) => ({
-		mdx: await compileMDX(context, document, mdxOptions),
-	}),
-});
-
 export default defineConfig({
-	content: [posts, usesPage],
+	content: [posts],
 });
