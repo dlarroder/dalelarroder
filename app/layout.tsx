@@ -3,8 +3,7 @@ import LenisProvider from 'app/components/providers/LenisProvider';
 import ThemeProvider from 'app/components/providers/ThemeProvider';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import ThemeSwitch from './components/layouts/theme-switch/theme-switch';
-import { mukta } from './fonts';
+import { caslon, hanken } from './fonts';
 import './tailwind.css';
 
 export const metadata: Metadata = {
@@ -12,7 +11,8 @@ export const metadata: Metadata = {
 		template: '%s | Dale Larroder',
 		default: 'Dale Larroder',
 	},
-	description: 'I build things for the web.',
+	description:
+		'software engineer from the philippines, building where product meets platform.',
 	metadataBase: new URL('https://dalelarroder.com'),
 };
 
@@ -22,22 +22,23 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
 	return (
-		<html lang='en' suppressHydrationWarning className={mukta.className}>
+		<html
+			lang='en'
+			suppressHydrationWarning
+			className={`${hanken.variable} ${caslon.variable}`}
+		>
 			<head>
-				<meta name='msapplication-TileColor' content='#15120f' />
-				<meta name='theme-color' content='#faf8f4' />
+				<meta name='msapplication-TileColor' content='#161718' />
+				<meta name='theme-color' content='#fdfdfd' />
 				<link rel='alternate' type='application/rss+xml' href='/feed.xml' />
 			</head>
-			<body className='bg-white text-black antialiased dark:bg-black dark:text-white selection:bg-accent selection:text-accent-fg'>
+			<body className='font-sans antialiased'>
 				<ThemeProvider
 					attribute='class'
 					defaultTheme='light'
 					themes={['dark', 'light']}
 				>
-					<LenisProvider>
-						<ThemeSwitch />
-						{children}
-					</LenisProvider>
+					<LenisProvider>{children}</LenisProvider>
 					{process.env.NODE_ENV === 'production' && <Analytics />}
 				</ThemeProvider>
 			</body>

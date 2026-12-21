@@ -2,7 +2,6 @@
 
 import classNames from 'classnames';
 import { useRouter } from 'next/navigation';
-import { mukta } from '../../fonts';
 import { ReturnIcon } from './icons/return-icon';
 
 const linkClassName =
@@ -25,7 +24,6 @@ export default function BackNavigation({
 			className={classNames(
 				'group flex cursor-pointer items-center',
 				!compact && 'w-full gap-2',
-				mukta.className,
 				className,
 			)}
 		>

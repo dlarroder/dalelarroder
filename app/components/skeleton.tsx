@@ -8,7 +8,7 @@ export default function Skeleton({
 	return (
 		<div
 			className={classNames(
-				'animate-pulse rounded-md bg-gray-100 dark:bg-gray-900',
+				'rounded-md bg-tint motion-safe:animate-pulse',
 				className,
 			)}
 			{...props}
