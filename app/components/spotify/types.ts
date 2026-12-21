@@ -28,7 +28,7 @@ export type Song = {
 
 export type NowPlayingSong = {
 	album: string;
-	albumImageUrl: string;
+	albumImageUrl: string | null;
 	artist: string;
 	isPlaying: boolean;
 	songUrl: string;

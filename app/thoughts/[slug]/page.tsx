@@ -62,7 +62,7 @@ export default async function Blog(props: {
 	const showToc = post.headings.length >= 2;
 
 	return (
-		<PageShell current='thoughts'>
+		<PageShell>
 			<h1 className='mt-7 text-balance font-serif text-[27px] leading-[34px] italic tracking-[-0.015em] sm:text-[30px] sm:leading-[38px]'>
 				{post.title}
 			</h1>

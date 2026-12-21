@@ -19,9 +19,10 @@ export default function NowPlaying() {
 		refreshInterval: 15000,
 	});
 
-	if (error) return null;
+	// A single failed refresh keeps the last known song
+	if (error && song === undefined) return null;
 	if (song === undefined) return <Skeleton className='mt-7 h-6 w-48' />;
-	if (!song)
+	if (!song?.isPlaying)
 		return <p className='mt-7 text-soft'>nothing playing right now.</p>;
 
 	return (

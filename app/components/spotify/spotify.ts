@@ -64,49 +64,32 @@ export const getTopTracks = cache(async () => {
 	});
 });
 
+// Null means nothing is playing; a failed request throws
 export async function fetchNowPlaying(): Promise<NowPlayingSong | null> {
-	try {
-		const response = await getNowPlaying();
+	const response = await getNowPlaying();
 
-		if (response.status === 204) {
-			return null;
-		}
-
-		if (!response.ok) {
-			console.error(
-				`Spotify currently-playing request failed with status ${response.status}`,
-			);
-			return null;
-		}
-
-		const song = await response.json();
-		const isPlaying = song.is_playing;
-
-		if (!song.item) {
-			return null;
-		}
-
-		const title = song.item.name;
-		const artist = song.item.artists
-			.map((artist: Artist) => artist.name)
-			.join(', ');
-		const album = song.item.album.name;
-		const albumImageUrl = song.item.album.images[0].url;
-		const songUrl = song.item.external_urls.spotify;
-
-		return {
-			album,
-			albumImageUrl,
-			artist,
-			isPlaying,
-			songUrl,
-			title,
-		};
-	} catch (e) {
-		if (e instanceof Error) {
-			console.error(e.message);
-		}
+	if (response.status === 204) {
+		return null;
 	}
 
-	return null;
+	if (!response.ok) {
+		throw new Error(
+			`Spotify currently-playing request failed with status ${response.status}`,
+		);
+	}
+
+	const { item, is_playing: isPlaying } = await response.json();
+
+	if (!item) {
+		return null;
+	}
+
+	return {
+		album: item.album.name,
+		albumImageUrl: item.album.images[0]?.url ?? null,
+		artist: item.artists.map((artist: Artist) => artist.name).join(', '),
+		isPlaying,
+		songUrl: item.external_urls.spotify,
+		title: item.name,
+	};
 }

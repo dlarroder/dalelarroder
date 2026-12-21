@@ -37,7 +37,9 @@ async function loadFont(key: keyof typeof FONTS) {
 
 async function loadFonts(...keys: (keyof typeof FONTS)[]) {
 	const fonts = await Promise.all(keys.map(loadFont));
-	return fonts.filter((font) => font !== null);
+	const loaded = fonts.filter((font) => font !== null);
+	// An empty list would leave Satori with no font at all
+	return loaded.length > 0 ? loaded : undefined;
 }
 
 interface ShareImageProps {

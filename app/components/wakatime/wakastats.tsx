@@ -16,7 +16,7 @@ export default async function WakaStats() {
 		return null;
 	}
 
-	const hoursThisWeek = toHours(thisWeek?.total_seconds ?? 0);
+	const weeklyAverage = toHours(thisWeek?.daily_average ?? 0);
 
 	return (
 		<section>
@@ -28,8 +28,10 @@ export default async function WakaStats() {
 				<StatItem label='on average'>
 					{formatHours(toHours(allTime.daily_average))} a day
 				</StatItem>
-				{hoursThisWeek > 0 && (
-					<StatItem label='this week'>{formatHours(hoursThisWeek)}</StatItem>
+				{weeklyAverage > 0 && (
+					<StatItem label='this week'>
+						{formatHours(weeklyAverage)} a day
+					</StatItem>
 				)}
 			</StatList>
 		</section>

@@ -93,7 +93,11 @@ export default function ProjectList({
 				data-current={isPage && index === shown ? '' : undefined}
 				onMouseEnter={() => show(index)}
 				onMouseLeave={close}
-				onFocus={() => show(index)}
+				// Keyboard only: a clicked link is focused again when the visitor comes
+				// back to this tab, which would reopen the preview
+				onFocus={(event) => {
+					if (event.target.matches(':focus-visible')) show(index);
+				}}
 				onBlur={close}
 			>
 				<a
@@ -105,7 +109,8 @@ export default function ProjectList({
 					{project.title}
 				</a>
 				{note && <p className='text-pretty text-soft'>{note}</p>}
-				<div className='relative mt-3 hidden aspect-3/2 overflow-hidden rounded-lg border border-tint touch:block'>
+				{/* Lets taps through to the row's link, which sits underneath */}
+				<div className='pointer-events-none relative mt-3 hidden aspect-3/2 overflow-hidden rounded-lg border border-tint touch:block'>
 					<Image
 						src={imageUrl(project)}
 						alt=''

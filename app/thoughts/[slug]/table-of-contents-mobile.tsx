@@ -105,7 +105,7 @@ export default function TableOfContentsMobile({
 						onClick={() => setOpen((value) => !value)}
 						aria-expanded={open}
 						aria-controls='mobile-toc'
-						className='flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium'
+						className='flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium focus-visible:-outline-offset-4'
 					>
 						<ProgressRing />
 						<span className={classNames('flex-1', !open && 'truncate')}>
