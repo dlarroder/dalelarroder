@@ -1,0 +1,156 @@
+---
+title: 'A tooltip that glides instead of blinking'
+publishedAt: '2026-12-22'
+summary: 'How to slide one tooltip between items with Motion, instead of fading a new one in every time. The trick is a key that never changes.'
+blurb: 'one tooltip, many places to be.'
+---
+
+## The blinking kind
+
+Here's a row of days, each with a tooltip. Move across them:
+
+<TooltipDemo />
+
+It works, but every day gets its own tooltip. One fades out while the next one fades in, so moving across the row feels like flicking a light switch.
+
+Now try this one:
+
+<TooltipDemo glide />
+
+Same tooltip, same data. But this one slides over to wherever you are. It's what I use for the GitHub calendar on my [stats page](/stats).
+
+## The whole trick is the key
+
+Both demos are the same component, and there's one line between them. Here's the blinking one:
+
+```tsx
+<motion.div key={hovered.name}>
+```
+
+And the gliding one:
+
+```tsx
+<motion.div key="tooltip">
+```
+
+A key tells React whether something is the same thing as last time. When the key changes with each day, React throws the old tooltip away and makes a new one. There's nothing to slide, because the new tooltip was never anywhere else.
+
+When the key stays the same, it's one tooltip that keeps getting a new position. And [Motion](https://motion.dev) can animate a position.
+
+## Building it
+
+You'll need [Motion](https://motion.dev) (`npm i motion`), and some items to hover. I'll use a row of days:
+
+```tsx
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
+
+const days = [
+  { name: 'mon', commits: 4 },
+  { name: 'tue', commits: 12 },
+  { name: 'wed', commits: 7 },
+];
+```
+
+First, remember which day is hovered and where it is. One piece of state for the whole row, not one per item:
+
+```tsx
+const [hovered, setHovered] = useState<{ name: string; x: number } | null>(null);
+const hoveredDay = days.find((day) => day.name === hovered?.name);
+
+function show(name: string, element: HTMLElement) {
+  setHovered({
+    name,
+    x: element.offsetLeft + element.offsetWidth / 2,
+  });
+}
+```
+
+`x` is the middle of the hovered item. `offsetLeft` counts from the nearest positioned parent, so make the row `position: relative`. Then the items and the tooltip both measure from the row.
+
+Notice that the state only holds the name, not the whole day. The rest is looked up from `days`, so if the data changes while you're hovering, the tooltip changes with it.
+
+Then call `show` from each item, and clear it when the mouse leaves the row:
+
+```tsx
+<div className="row" onMouseLeave={() => setHovered(null)}>
+  {days.map((day) => (
+    <button
+      key={day.name}
+      type="button"
+      aria-label={`${day.name}, ${day.commits} commits`}
+      onMouseEnter={(event) => show(day.name, event.currentTarget)}
+      onFocus={(event) => show(day.name, event.currentTarget)}
+      onBlur={() => setHovered(null)}
+    >
+      {day.name}
+    </button>
+  ))}
+  {/* the tooltip goes here */}
+</div>
+```
+
+And render a single tooltip inside the row, after the items:
+
+```tsx
+<AnimatePresence>
+  {hovered && hoveredDay && (
+    <motion.div
+      key="tooltip"
+      aria-hidden
+      className="tooltip"
+      style={{ translate: '-50%' }}
+      initial={{ x: hovered.x, opacity: 0 }}
+      animate={{ x: hovered.x, opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{
+        x: { type: 'spring', stiffness: 500, damping: 40 },
+        opacity: { duration: 0.1 },
+      }}
+    >
+      {hoveredDay.commits} commits
+    </motion.div>
+  )}
+</AnimatePresence>
+```
+
+Give `.tooltip` `position: absolute`, `left: 0` and `bottom: 100%`, so it sits above the row and `x` counts from the row's left edge. The spring moves it, and the quick fade is only for when it first shows up and when it leaves.
+
+If your items are in a grid, do the same with `y`: measure `offsetTop`, use `top: 0` instead of `bottom: 100%`, and set `translate: '-50% -100%'` so the tooltip still sits above.
+
+## Why not one tooltip per item?
+
+Imagine a calendar with 365 days. That's 365 tooltip components, each with its own state and its own `AnimatePresence`, and you only ever see one of them. For five days you'd never notice. For a whole year, that's 365 of everything to show one tooltip.
+
+They also couldn't glide on their own, because they'd be separate tooltips. Motion's `layoutId` can fake it, but that's more machinery for the same result.
+
+Sharing the state has a catch, though. Every hover now re-renders the whole row, not just one item. That's fine for five buttons. For a big grid, move the items into their own component, wrap it in `memo`, and pass it `setHovered` itself, not `show`. A function that's new on every render counts as a changed prop, so `memo` can't skip anything. [React Compiler](https://react.dev/learn/react-compiler) can handle this for you.
+
+## Things that will trip you up
+
+- **Leaving `x` out of `initial`.** The first tooltip then flies in from the left edge, because Motion starts it at 0. Give `initial` the same `x` and it appears in place.
+- **Clearing the state on each item.** Put `onMouseLeave` on the row instead. Otherwise the tooltip disappears in the gaps between items, and you're back to blinking.
+- **The tooltip blocking your mouse.** Add `pointer-events: none`, or it can sit between your cursor and the thing you're hovering.
+- **A row that scrolls.** Setting `overflow-x: auto` quietly makes the vertical overflow `auto` too, so a tooltip above the row gets cut off. Render it into `document.body` with a portal, and use `position: fixed` with `getBoundingClientRect()`. A fixed tooltip won't follow the row when it scrolls, so clear `hovered` in `onScroll`.
+
+## Three more people to think about
+
+Some people ask their system for less motion. Motion has a hook for that, so the tooltip can jump instead of slide:
+
+```tsx
+const prefersReducedMotion = useReducedMotion();
+
+const slide = prefersReducedMotion
+  ? { duration: 0 }
+  : { type: 'spring' as const, stiffness: 500, damping: 40 };
+```
+
+Then use it for `x`: `transition={{ x: slide, opacity: { duration: 0.1 } }}`. The `as const` matters. Without it, TypeScript reads `type` as any string and rejects it.
+
+Some people don't use a mouse. That's what `onFocus` and `onBlur` are for: the tooltip glides along as they press Tab.
+
+And screen readers don't see the tooltip at all. That's why each button has an `aria-label` with the same text, and the tooltip is `aria-hidden`, so it isn't read twice. The demos above do all three.
+
+This is still a small tooltip for a small label, though. You can't close it with Escape or move your mouse onto it, and [accessibility guidelines](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) ask for both. If you want a tooltip that does, start from [Radix](https://www.radix-ui.com/primitives/docs/components/tooltip) or [Base UI](https://base-ui.com/react/components/tooltip). And if people really need what's in it, don't hide it in a tooltip at all. Touch screens can't hover.
+
+If you want to see it on real data, hover over the calendar on my [stats page](/stats).
