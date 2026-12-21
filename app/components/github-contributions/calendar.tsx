@@ -1,7 +1,8 @@
 'use client';
 
-import { format, parseISO } from 'date-fns';
+import { AnimatePresence } from 'motion/react';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
+import ActivityTooltip from './activity-tooltip';
 import type { ContributionCalendar } from './github';
 
 const CELL = 10;
@@ -9,19 +10,19 @@ const GAP = 3;
 // "jan" needs about two weeks of room, so shorter months go unlabelled
 const MIN_LABEL_WEEKS = 3;
 
-type Day = ContributionCalendar['weeks'][number]['contributionDays'][number];
-
-// GitHub's dates have no time zone; `new Date` would read them as UTC and show
-// the day before anywhere west of it
-const describeDay = ({ contributionCount, date }: Day) =>
-	`${contributionCount} ${contributionCount === 1 ? 'contribution' : 'contributions'}, ${format(parseISO(date.slice(0, 10)), 'MMM d, yyyy').toLowerCase()}`;
+interface HoveredDay {
+	count: number;
+	date: string;
+	x: number;
+	y: number;
+}
 
 interface WeeksProps {
 	contributions: ContributionCalendar;
-	onHover: (day: Day) => void;
+	onHover: (day: HoveredDay) => void;
 }
 
-// Memoised so moving across the days only redraws the line below them
+// Memoised so moving across the days only redraws the tooltip
 const Weeks = memo(function Weeks({ contributions, onHover }: WeeksProps) {
 	const { weeks, colors } = contributions;
 
@@ -40,8 +41,16 @@ const Weeks = memo(function Weeks({ contributions, onHover }: WeeksProps) {
 					<span
 						key={day.date}
 						role='presentation'
-						onMouseEnter={() => onHover(day)}
-						className='block size-2.5 rounded-[2px] outline-ink outline-offset-1 hover:outline-[1.5px]'
+						onMouseEnter={(event) => {
+							const cell = event.currentTarget.getBoundingClientRect();
+							onHover({
+								count: day.contributionCount,
+								date: day.date,
+								x: cell.left + cell.width / 2,
+								y: cell.top,
+							});
+						}}
+						className='block size-2.5 rounded-[2px]'
 						style={{ backgroundColor: `var(--contribution-${level})` }}
 					/>
 				);
@@ -55,7 +64,7 @@ interface Props {
 }
 
 export default function Calendar({ contributions }: Props) {
-	const [hovered, setHovered] = useState<Day | null>(null);
+	const [hovered, setHovered] = useState<HoveredDay | null>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
 
 	// A full year is wider than a phone, so start at the most recent weeks.
@@ -67,9 +76,13 @@ export default function Calendar({ contributions }: Props) {
 
 	return (
 		<div>
-			<div ref={scrollRef} className='overflow-x-auto [scrollbar-width:none]'>
-				{/* The padding leaves room for the outline on the edge days */}
-				<div className='w-max p-[3px]'>
+			<div
+				ref={scrollRef}
+				// The tooltip is fixed to the screen, so it can't follow the cells
+				onScroll={() => setHovered(null)}
+				className='overflow-x-auto [scrollbar-width:none]'
+			>
+				<div className='w-max'>
 					<ul
 						aria-hidden
 						className='flex w-0 min-w-full gap-[3px] overflow-hidden text-sm text-soft'
@@ -94,9 +107,9 @@ export default function Calendar({ contributions }: Props) {
 					</div>
 				</div>
 			</div>
-			<p className='mt-2 min-h-6 text-sm text-soft'>
-				{hovered && describeDay(hovered)}
-			</p>
+			<AnimatePresence>
+				{hovered && <ActivityTooltip key='activity-tooltip' {...hovered} />}
+			</AnimatePresence>
 		</div>
 	);
 }
