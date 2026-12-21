@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 		default: 'Dale Larroder',
 	},
 	description:
-		'software engineer from the philippines, building where product meets platform.',
+		'software engineer from the philippines, building products end to end.',
 	metadataBase: new URL('https://dalelarroder.com'),
 };
 

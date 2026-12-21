@@ -40,8 +40,8 @@ export default function Home() {
 					<em className='font-serif text-ink tracking-[-0.01em]'>
 						my playground on the web.
 					</em>{' '}
-					i&apos;m a software engineer from the philippines, building where
-					product meets platform, mostly in react and typescript.
+					i&apos;m a software engineer from the philippines. i build products
+					end to end, mostly in react and typescript.
 				</p>
 				<p>
 					now at <CompanyLink href='https://www.aphex.co/'>aphex</CompanyLink>.
