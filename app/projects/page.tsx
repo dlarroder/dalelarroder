@@ -1,22 +1,18 @@
-import Projects from 'app/projects/projects';
-import { Fragment } from 'react';
-import Header from '../components/header';
+import PageShell from '../components/layouts/page-shell';
+import { projects } from './constants';
+import ProjectList from './project-list';
+
+const intro = "things i've built, at work and for fun.";
 
 export const metadata = {
 	title: 'Projects',
-	description: 'My Projects - Dale Larroder',
+	description: intro,
 };
 
-export default function Page() {
+export default function ProjectsPage() {
 	return (
-		<Fragment>
-			<Header title='Projects' />
-			<div className='space-y-2 md:space-y-5 '>
-				<p className='text-lg leading-7 text-gray-500 dark:text-gray-400'>
-					Here are some of my selected projects worth sharing.
-				</p>
-			</div>
-			<Projects />
-		</Fragment>
+		<PageShell title='projects' intro={intro} current='projects'>
+			<ProjectList projects={projects} variant='page' />
+		</PageShell>
 	);
 }

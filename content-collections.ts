@@ -30,7 +30,10 @@ const posts = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		publishedAt: z.iso.date(),
+		// Search engines and link previews
 		summary: z.string().default(''),
+		// The short line shown under the title on the site
+		blurb: z.string().default(''),
 		draft: z.boolean().default(false),
 		// Still reachable by URL, but left out of the listing, sitemap and search
 		archived: z.boolean().default(false),

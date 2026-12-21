@@ -41,7 +41,7 @@ export function Thoughts({ posts }: { posts: PostSummary[] }) {
 									{post.date}
 								</time>
 							</div>
-							<p className='text-gray-500 dark:text-gray-400'>{post.summary}</p>
+							<p className='text-gray-500 dark:text-gray-400'>{post.blurb}</p>
 						</article>
 					</Link>
 				</motion.li>
