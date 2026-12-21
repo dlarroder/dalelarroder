@@ -1,14 +1,17 @@
 import type { ThemeRegistration } from 'shiki';
 
-// Greys only, matching tailwind.css: comments are soft, names and keywords ink.
-// The background is --tint there, and every colour clears 4.5:1 on it.
+// Muted colours, with variables, punctuation and comments in tailwind.css's greys.
+// The background is --tint, and every colour clears 4.5:1 on it.
 interface Palette {
 	foreground: string;
 	comment: string;
 	keyword: string;
 	string: string;
+	constant: string;
+	deleted: string;
 	func: string;
 	type: string;
+	tag: string;
 	attribute: string;
 	punctuation: string;
 }
@@ -41,7 +44,6 @@ function createTheme(
 					'keyword.operator.new',
 					'keyword.operator.expression',
 					'keyword.operator.logical',
-					'constant.language',
 					'variable.language',
 				],
 				settings: { foreground: palette.keyword },
@@ -51,12 +53,22 @@ function createTheme(
 					'string',
 					'string.template',
 					'punctuation.definition.string',
-					'constant.numeric',
-					'constant.other',
-					'support.constant',
 					'markup.inline.raw',
 				],
 				settings: { foreground: palette.string },
+			},
+			{
+				// Shell arguments and ${} expressions sit inside strings, but aren't text
+				scope: [
+					'string.unquoted.argument',
+					'constant.other.option',
+					'meta.template.expression',
+				],
+				settings: { foreground: palette.foreground },
+			},
+			{
+				scope: ['constant.numeric', 'constant.language', 'support.constant'],
+				settings: { foreground: palette.constant },
 			},
 			{
 				scope: [
@@ -72,14 +84,24 @@ function createTheme(
 					'entity.name.class',
 					'support.class',
 					'support.type',
-					'entity.name.tag',
 					'support.class.component',
 					'entity.other.inherited-class',
 				],
 				settings: { foreground: palette.type },
 			},
 			{
-				scope: ['entity.other.attribute-name', 'meta.object-literal.key'],
+				scope: ['entity.name.tag'],
+				settings: { foreground: palette.tag },
+			},
+			{
+				scope: [
+					'entity.other.attribute-name',
+					'meta.object-literal.key',
+					'support.type.property-name',
+					'variable.object.property',
+					// A bare { type: 'h1' } parses as a block, so its keys are labels
+					'entity.name.label',
+				],
 				settings: { foreground: palette.attribute },
 			},
 			{
@@ -93,7 +115,7 @@ function createTheme(
 			},
 			{
 				scope: ['markup.heading', 'markup.bold'],
-				settings: { foreground: palette.keyword, fontStyle: 'bold' },
+				settings: { foreground: palette.foreground, fontStyle: 'bold' },
 			},
 			{
 				scope: ['markup.inserted'],
@@ -101,30 +123,36 @@ function createTheme(
 			},
 			{
 				scope: ['markup.deleted'],
-				settings: { foreground: palette.keyword },
+				settings: { foreground: palette.deleted },
 			},
 		],
 	};
 }
 
-export const codeThemeLight = createTheme('mono-light', 'light', {
+export const codeThemeLight = createTheme('muted-light', 'light', {
 	foreground: '#3a3c3f',
 	comment: '#63666a',
-	keyword: '#1c1d1f',
-	string: '#4d5054',
-	func: '#1c1d1f',
-	type: '#1c1d1f',
-	attribute: '#4d5054',
+	keyword: '#4f5b9e',
+	string: '#3f6f4a',
+	constant: '#8a5a1c',
+	deleted: '#a1453f',
+	func: '#7a4a94',
+	type: '#1f6b70',
+	tag: '#9c4460',
+	attribute: '#8a5a1c',
 	punctuation: '#5a5d61',
 });
 
-export const codeThemeDark = createTheme('mono-dark', 'dark', {
+export const codeThemeDark = createTheme('muted-dark', 'dark', {
 	foreground: '#d3d5d7',
 	comment: '#9a9da1',
-	keyword: '#ededee',
-	string: '#b9bcbf',
-	func: '#ededee',
-	type: '#ededee',
-	attribute: '#b9bcbf',
+	keyword: '#a9b4e6',
+	string: '#9dc3a4',
+	constant: '#d9b37e',
+	deleted: '#e39a93',
+	func: '#cfaee0',
+	type: '#8cc5c8',
+	tag: '#e3a0b4',
+	attribute: '#d9b37e',
 	punctuation: '#a6a9ad',
 });
