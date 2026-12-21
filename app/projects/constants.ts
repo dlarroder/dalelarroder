@@ -42,13 +42,6 @@ export const projects: Project[] = [
 		role: 'backend',
 	},
 	{
-		title: 'SRI Big Data',
-		src: 'bigdata.webp',
-		url: 'https://bigdata.sri.com.sg',
-		group: 'at work',
-		role: 'frontend',
-	},
-	{
 		title: 'Mathgame',
 		src: 'mathgame.png',
 		url: 'https://mathgame.dalelarroder.com/',
