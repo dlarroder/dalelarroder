@@ -6,8 +6,7 @@ export const contentType = 'image/png';
 
 export default function Image() {
 	return renderShareImage({
-		kicker: ['dale larroder', 'software engineer'],
-		title: 'welcome to my playground on the web.',
-		highlight: 'playground',
+		title: 'my playground on the web.',
+		detail: 'software engineer',
 	});
 }

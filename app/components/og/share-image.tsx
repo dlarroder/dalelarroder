@@ -1,21 +1,23 @@
 import { ImageResponse } from 'next/og';
 
 // Share images and icons are rendered at build time with Satori, which
-// needs raw font files rather than next/font, so Mukta is fetched from
-// Google Fonts. On a failed fetch they fall back to Satori's default font
+// needs raw font files rather than next/font, so the two families are fetched
+// from Google Fonts. On a failed fetch they fall back to Satori's default font
 // instead of failing the build.
-const PAPER = '#faf8f4';
-const INK = '#1f1b18';
-const MUTED = '#776e64';
-const OXBLOOD = '#8e2c3b';
+const BACKGROUND = '#fdfdfd';
+const INK = '#1c1d1f';
+const SOFT = '#63666a';
 
 export const shareImageSize = { width: 1200, height: 630 };
 
-type FontWeight = 400 | 500 | 700;
+const FONTS = {
+	hanken: { name: 'Hanken', family: 'Hanken Grotesk:wght@500', weight: 500 },
+	caslon: { name: 'Caslon', family: 'Libre Caslon Text:ital@1', weight: 400 },
+} as const;
 
-async function loadMukta(weight: FontWeight, text?: string) {
-	const params = new URLSearchParams({ family: `Mukta:wght@${weight}` });
-	if (text) params.set('text', text);
+async function loadFont(key: keyof typeof FONTS) {
+	const { name, family, weight } = FONTS[key];
+	const params = new URLSearchParams({ family });
 
 	try {
 		const css = await fetch(
@@ -27,156 +29,81 @@ async function loadMukta(weight: FontWeight, text?: string) {
 		if (!url) return null;
 
 		const data = await fetch(url).then((res) => res.arrayBuffer());
-		return { name: 'Mukta', data, weight, style: 'normal' as const };
+		return { name, data, weight, style: 'normal' as const };
 	} catch {
 		return null;
 	}
 }
 
-async function loadFonts(weights: FontWeight[], text?: string) {
-	const fonts = await Promise.all(
-		weights.map((weight) => loadMukta(weight, text)),
-	);
+async function loadFonts(...keys: (keyof typeof FONTS)[]) {
+	const fonts = await Promise.all(keys.map(loadFont));
 	return fonts.filter((font) => font !== null);
 }
 
-function Disc({ size }: { size: number }) {
-	return (
-		<div
-			style={{
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'center',
-				width: size,
-				height: size,
-				borderRadius: '50%',
-				background: OXBLOOD,
-				color: PAPER,
-				fontSize: size * 0.72,
-				fontWeight: 700,
-				lineHeight: 1,
-				// Mukta sits high in its line box, so nudge the d down to centre it
-				paddingTop: size * 0.06,
-			}}
-		>
-			d
-		</div>
-	);
-}
-
 interface ShareImageProps {
-	kicker: [string, string];
 	title: string;
-	// A word in the title to underline in oxblood, like the home page hero
-	highlight?: string;
+	detail: string;
 }
 
-// Editorial layout: paper ground, an oxblood edge, title doing the work
-export async function renderShareImage({
-	kicker,
-	title,
-	highlight,
-}: ShareImageProps) {
-	const words = title.split(' ');
-
+// The top of a page: the name, then the italic line, then a quiet one
+export async function renderShareImage({ title, detail }: ShareImageProps) {
 	return new ImageResponse(
 		<div
 			style={{
 				display: 'flex',
+				flexDirection: 'column',
+				justifyContent: 'space-between',
 				width: '100%',
 				height: '100%',
-				background: PAPER,
+				padding: '84px 96px',
+				background: BACKGROUND,
 				color: INK,
-				fontFamily: 'Mukta',
+				fontFamily: 'Hanken',
+				fontSize: 32,
+				fontWeight: 500,
 			}}
 		>
-			<div style={{ width: 14, height: '100%', background: OXBLOOD }} />
-			<div
-				style={{
-					display: 'flex',
-					flexDirection: 'column',
-					justifyContent: 'space-between',
-					flex: 1,
-					padding: '80px 88px 76px 74px',
-				}}
-			>
-				<div style={{ display: 'flex', gap: 14, fontSize: 28, color: MUTED }}>
-					<span style={{ color: OXBLOOD, fontWeight: 500 }}>{kicker[0]}</span>
-					<span>·</span>
-					<span>{kicker[1]}</span>
-				</div>
+			<div>dale larroder</div>
+			<div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
 				<div
 					style={{
-						display: 'flex',
-						flexWrap: 'wrap',
-						maxWidth: 960,
-						fontSize: 76,
-						fontWeight: 700,
-						lineHeight: 1.08,
-						letterSpacing: '-0.02em',
+						fontFamily: 'Caslon',
+						fontSize: 72,
+						fontWeight: 400,
+						lineHeight: 1.2,
+						letterSpacing: '-0.015em',
 					}}
 				>
-					{/* One span per word so long titles wrap between any two words */}
-					{words.map((word, index) => (
-						<span
-							// biome-ignore lint/suspicious/noArrayIndexKey: titles can repeat words
-							key={index}
-							style={{
-								marginRight: index < words.length - 1 ? 20 : 0,
-								...(word === highlight && {
-									fontWeight: 500,
-									borderBottom: `5px solid ${OXBLOOD}`,
-								}),
-							}}
-						>
-							{word}
-						</span>
-					))}
+					{title}
 				</div>
-				<div
-					style={{
-						display: 'flex',
-						justifyContent: 'space-between',
-						alignItems: 'center',
-						fontSize: 26,
-						color: MUTED,
-					}}
-				>
-					<div
-						style={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: 16,
-							color: INK,
-							fontWeight: 500,
-						}}
-					>
-						<Disc size={52} />
-						Dale Larroder
-					</div>
-					<span>dalelarroder.com</span>
-				</div>
+				<div style={{ color: SOFT }}>{detail}</div>
 			</div>
 		</div>,
-		{ ...shareImageSize, fonts: await loadFonts([400, 500, 700]) },
+		{ ...shareImageSize, fonts: await loadFonts('hanken', 'caslon') },
 	);
 }
 
-// Favicon and home-screen icon: a paper d in an oxblood disc
+// Favicon and home-screen icon: an italic d on an ink disc
 export async function renderIcon(size: number) {
 	return new ImageResponse(
 		<div
 			style={{
 				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
 				width: '100%',
 				height: '100%',
-				fontFamily: 'Mukta',
+				background: INK,
 				// iOS masks home-screen icons itself, so give it a full square
-				background: size >= 180 ? OXBLOOD : 'transparent',
+				borderRadius: size >= 180 ? 0 : '50%',
+				color: BACKGROUND,
+				fontFamily: 'Caslon',
+				fontSize: size * 0.7,
+				lineHeight: 1,
 			}}
 		>
-			<Disc size={size} />
+			d
 		</div>,
-		{ width: size, height: size, fonts: await loadFonts([700], 'd') },
+		{ width: size, height: size, fonts: await loadFonts('caslon') },
 	);
 }
