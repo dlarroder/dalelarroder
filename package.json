@@ -24,7 +24,7 @@
     "date-fns": "^4.4.0",
     "github-slugger": "^2.0.0",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
+    "lint-staged": "17.7.0",
     "logrocket": "12.4.0",
     "motion": "14.7.1",
     "next": "16.4.3",
