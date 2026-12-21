@@ -1,14 +1,15 @@
 import Skeleton from '../skeleton';
 
-// Mirrors Calendar: month labels, the 7-day grid (100px), then the legend.
-// No flex-1 here: in the column layout its 0% basis would override the fixed
-// height and the page would jump once the real calendar renders.
+// Same height as Calendar: month labels (20px), seven rows of days (88px) and
+// the line for the hovered day (24px), so nothing moves when it loads
 export default function GithubCalendarSkeleton() {
 	return (
-		<div className='flex h-[150px] min-w-0 flex-col justify-between'>
-			<Skeleton className='h-[17px] w-full' />
-			<Skeleton className='h-[100px] w-full' />
-			<Skeleton className='h-[17px] w-36' />
+		<div>
+			<div className='p-[3px]'>
+				<div className='h-5' />
+				<Skeleton className='mt-2 h-22 w-full' />
+			</div>
+			<div className='mt-2 h-6' />
 		</div>
 	);
 }

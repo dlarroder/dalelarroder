@@ -1,6 +1,5 @@
-import { format } from 'date-fns';
-import AnimatedNumber from '../animated-number';
-import StatItem from '../stat-item';
+import { format, parseISO } from 'date-fns';
+import StatItem, { StatList } from '../stat-item';
 import {
 	type ContributionCalendar,
 	getBestDay,
@@ -9,38 +8,44 @@ import {
 } from './github';
 
 interface Props {
-	contributions: ContributionCalendar;
+	// Left out while loading
+	contributions?: ContributionCalendar;
 }
 
 export default function GithubStats({ contributions }: Props) {
-	const { weeks, totalContributions } = contributions;
+	if (!contributions) {
+		return (
+			<StatList>
+				<StatItem label='contributions' />
+				<StatItem label='longest streak' />
+				<StatItem label='best day' />
+				<StatItem label='on average' />
+			</StatList>
+		);
+	}
 
+	const { weeks, totalContributions } = contributions;
 	const bestDay = getBestDay(weeks);
-	const daysFromContribution = getDaysFromContribution(weeks);
-	const streak = getContributionStreak(
-		contributions.weeks.flatMap((week) => week.contributionDays),
+	const { longestStreak } = getContributionStreak(
+		weeks.flatMap((week) => week.contributionDays),
 	);
-	const averageContribution = totalContributions / daysFromContribution;
+	const average = totalContributions / getDaysFromContribution(weeks);
 
 	return (
-		<div className='grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2'>
-			<StatItem title='This year'>
-				<AnimatedNumber number={totalContributions} />
-				<span> contributions</span>
+		<StatList>
+			<StatItem label='contributions'>
+				{totalContributions.toLocaleString('en-US')}
 			</StatItem>
-			<StatItem title='Longest Streak'>
-				<AnimatedNumber number={streak.longestStreak} />
-				<span> days</span>
+			<StatItem label='longest streak'>
+				{longestStreak} {longestStreak === 1 ? 'day' : 'days'}
 			</StatItem>
-			<StatItem title='Best day'>
-				<span>{format(bestDay.day, 'PP')} — </span>
-				<AnimatedNumber number={bestDay.count} />
-				<span> contributions</span>
-			</StatItem>
-			<StatItem title='Average'>
-				<AnimatedNumber number={averageContribution} />
-				<span> contributions / day</span>
-			</StatItem>
-		</div>
+			{bestDay.count > 0 && (
+				<StatItem label='best day'>
+					{bestDay.count} on{' '}
+					{format(parseISO(bestDay.day.slice(0, 10)), 'MMM d').toLowerCase()}
+				</StatItem>
+			)}
+			<StatItem label='on average'>{Math.round(average)} a day</StatItem>
+		</StatList>
 	);
 }
