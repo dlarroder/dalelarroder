@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
 	async rewrites() {
 		return [
 			{
+				source: '/thoughts/:slug.md',
+				destination: '/thoughts/:slug/markdown',
+			},
+			{
 				source: '/umami.js',
 				destination: `${umami_url}/script.js`,
 			},
