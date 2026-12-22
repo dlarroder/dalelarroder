@@ -45,6 +45,7 @@ export default function TableOfContentsMobile({
 	headings: TocHeading[];
 }) {
 	const containerRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
 	const [visible, setVisible] = useState(false);
 	const [open, setOpen] = useState(false);
 	const range = useActiveHeadings(headings.map((heading) => heading.id));
@@ -78,7 +79,10 @@ export default function TableOfContentsMobile({
 			}
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setOpen(false);
+			if (event.key === 'Escape') {
+				setOpen(false);
+				buttonRef.current?.focus();
+			}
 		};
 		document.addEventListener('pointerdown', onPointerDown);
 		document.addEventListener('keydown', onKeyDown);
@@ -100,6 +104,7 @@ export default function TableOfContentsMobile({
 					className='fixed inset-x-4 top-4 z-40 mx-auto max-w-sm overflow-hidden rounded-[10px] bg-tint min-[1240px]:hidden'
 				>
 					<button
+						ref={buttonRef}
 						type='button'
 						onClick={() => setOpen((value) => !value)}
 						aria-expanded={open}
