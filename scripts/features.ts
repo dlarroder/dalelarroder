@@ -208,6 +208,26 @@ export const features: Feature[] = [
 			await page.waitForTimeout(500);
 			await shot('menu-open');
 
+			await page.keyboard.press('Tab');
+			const inList = await page.evaluate(
+				() => document.activeElement?.closest('#mobile-toc') !== null,
+			);
+			await page.keyboard.press('Escape');
+			await page.waitForTimeout(300);
+			const onButton = await menu.evaluate(
+				(button) => button === document.activeElement,
+			);
+			check(
+				'Escape closes the menu and focus returns to its button',
+				inList &&
+					onButton &&
+					(await menu.getAttribute('aria-expanded')) === 'false',
+				`focus was in the list: ${inList}, then on the button: ${onButton}`,
+			);
+			await menu.tap();
+			await link.waitFor();
+			await page.waitForTimeout(500);
+
 			const id = ((await link.getAttribute('href')) ?? '').slice(1);
 			await link.tap();
 			await checkLandedOn(page, id, check);
