@@ -21,6 +21,18 @@ interface Props {
 	y: number;
 }
 
+// Shared with the calendar, which gives screen readers the same words
+export function describeDay(count: number, date: string) {
+	// GitHub's dates have no time zone; `new Date` would read them as UTC and
+	// show the day before anywhere west of it
+	const formattedDate = format(
+		parseISO(date.slice(0, 10)),
+		'MMM d, yyyy',
+	).toLowerCase();
+
+	return `${count} ${count === 1 ? 'contribution' : 'contributions'}, ${formattedDate}`;
+}
+
 export default function ActivityTooltip({ count, date, x, y }: Props) {
 	const prefersReducedMotion = useReducedMotion();
 	// Starting at the first day, so the tooltip appears in place
@@ -37,16 +49,9 @@ export default function ActivityTooltip({ count, date, x, y }: Props) {
 		}
 	}, [x, y, prefersReducedMotion, left, top]);
 
-	// GitHub's dates have no time zone; `new Date` would read them as UTC and
-	// show the day before anywhere west of it
-	const formattedDate = format(
-		parseISO(date.slice(0, 10)),
-		'MMM d, yyyy',
-	).toLowerCase();
-
 	return createPortal(
 		<motion.div
-			// Screen readers get the year's total from the calendar instead
+			// Each day's button already gives screen readers this text
 			aria-hidden
 			className='pointer-events-none fixed z-50'
 			// Motion sets CSS variables from motion values, but its types don't list them
@@ -72,8 +77,7 @@ export default function ActivityTooltip({ count, date, x, y }: Props) {
 					translate: `clamp(calc(${EDGE}px - var(--left) * 1px), -50%, calc(var(--page) - ${EDGE}px - var(--left) * 1px - 100%))`,
 				}}
 			>
-				{count} {count === 1 ? 'contribution' : 'contributions'},{' '}
-				{formattedDate}
+				{describeDay(count, date)}
 			</div>
 			{/* The arrow stays over the day even when the bubble moves */}
 			<div

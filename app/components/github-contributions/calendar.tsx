@@ -1,8 +1,14 @@
 'use client';
 
 import { AnimatePresence } from 'motion/react';
-import { memo, useLayoutEffect, useRef, useState } from 'react';
-import ActivityTooltip from './activity-tooltip';
+import {
+	type KeyboardEvent,
+	memo,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from 'react';
+import ActivityTooltip, { describeDay } from './activity-tooltip';
 import type { ContributionCalendar } from './github';
 
 const CELL = 10;
@@ -17,40 +23,63 @@ interface HoveredDay {
 	y: number;
 }
 
-interface WeeksProps {
-	contributions: ContributionCalendar;
-	onHover: (day: HoveredDay) => void;
+// Where the tooltip goes for a day's cell
+function placeOver(cell: HTMLElement): HoveredDay {
+	const { left, top, width } = cell.getBoundingClientRect();
+	return {
+		count: Number(cell.dataset.count),
+		date: cell.dataset.date ?? '',
+		x: left + width / 2,
+		y: top,
+	};
 }
 
-// Memoised so moving across the days only redraws the tooltip
-const Weeks = memo(function Weeks({ contributions, onHover }: WeeksProps) {
-	const { weeks, colors } = contributions;
+interface WeeksProps {
+	contributions: ContributionCalendar;
+	// The one day that Tab lands on
+	activeIndex: number;
+	onShow: (day: HoveredDay) => void;
+	onFocusDay: (index: number) => void;
+}
 
-	return weeks.map((week, index) => (
+// Memoised so moving the mouse across the days only redraws the tooltip
+const Weeks = memo(function Weeks({
+	contributions,
+	activeIndex,
+	onShow,
+	onFocusDay,
+}: WeeksProps) {
+	const { weeks, colors } = contributions;
+	// Days are numbered in date order, so a week is always 7 apart
+	let index = 0;
+
+	return weeks.map((week, weekIndex) => (
 		<div
 			key={week.firstDay}
 			// A year can start midweek, which leaves its first column short
-			className={`flex flex-col gap-[3px] ${index === 0 ? 'justify-end' : ''}`}
+			className={`flex flex-col gap-[3px] ${weekIndex === 0 ? 'justify-end' : ''}`}
 		>
 			{week.contributionDays.map((day) => {
+				const dayIndex = index++;
 				// GitHub's colors run from least to most, so a day's index is its level
 				const level =
 					day.contributionCount > 0 ? colors.indexOf(day.color) + 1 : 0;
 
 				return (
-					<span
+					<button
 						key={day.date}
-						role='presentation'
-						onMouseEnter={(event) => {
-							const cell = event.currentTarget.getBoundingClientRect();
-							onHover({
-								count: day.contributionCount,
-								date: day.date,
-								x: cell.left + cell.width / 2,
-								y: cell.top,
-							});
+						type='button'
+						tabIndex={dayIndex === activeIndex ? 0 : -1}
+						aria-label={describeDay(day.contributionCount, day.date)}
+						data-index={dayIndex}
+						data-count={day.contributionCount}
+						data-date={day.date}
+						onMouseEnter={(event) => onShow(placeOver(event.currentTarget))}
+						onFocus={(event) => {
+							onFocusDay(dayIndex);
+							onShow(placeOver(event.currentTarget));
 						}}
-						className='block size-2.5 rounded-[2px]'
+						className='block size-2.5 cursor-default rounded-[2px] focus-visible:outline-offset-1'
 						style={{ backgroundColor: `var(--contribution-${level})` }}
 					/>
 				);
@@ -59,13 +88,54 @@ const Weeks = memo(function Weeks({ contributions, onHover }: WeeksProps) {
 	));
 });
 
+// How far each key moves, in days
+const STEPS: Record<string, number> = {
+	ArrowUp: -1,
+	ArrowDown: 1,
+	ArrowLeft: -7,
+	ArrowRight: 7,
+};
+
 interface Props {
 	contributions: ContributionCalendar;
 }
 
 export default function Calendar({ contributions }: Props) {
 	const [hovered, setHovered] = useState<HoveredDay | null>(null);
+	const totalDays = contributions.weeks.reduce(
+		(total, week) => total + week.contributionDays.length,
+		0,
+	);
+	// Tab lands on the latest day, next to where the calendar starts scrolled
+	const [activeIndex, setActiveIndex] = useState(totalDays - 1);
 	const scrollRef = useRef<HTMLDivElement>(null);
+	const daysRef = useRef<HTMLFieldSetElement>(null);
+
+	function moveFocus(event: KeyboardEvent<HTMLFieldSetElement>) {
+		let next: number;
+		if (event.key === 'Home') next = 0;
+		else if (event.key === 'End') next = totalDays - 1;
+		else if (event.key in STEPS) next = activeIndex + STEPS[event.key];
+		else return;
+
+		// Arrows shouldn't also scroll the page
+		event.preventDefault();
+		next = Math.min(Math.max(next, 0), totalDays - 1);
+		daysRef.current
+			?.querySelector<HTMLElement>(`[data-index="${next}"]`)
+			?.focus();
+	}
+
+	// Moving focus can scroll the calendar. The tooltip is fixed to the screen,
+	// so it follows the focused day, or hides when the mouse placed it.
+	function followScroll() {
+		const focused = document.activeElement;
+		setHovered(
+			focused instanceof HTMLElement && daysRef.current?.contains(focused)
+				? placeOver(focused)
+				: null,
+		);
+	}
 
 	// A full year is wider than a phone, so start at the most recent weeks.
 	// Switching years shows the skeleton, so this remounts for each year.
@@ -78,8 +148,7 @@ export default function Calendar({ contributions }: Props) {
 		<div>
 			<div
 				ref={scrollRef}
-				// The tooltip is fixed to the screen, so it can't follow the cells
-				onScroll={() => setHovered(null)}
+				onScroll={followScroll}
 				className='overflow-x-auto [scrollbar-width:none]'
 			>
 				<div className='w-max'>
@@ -97,14 +166,26 @@ export default function Calendar({ contributions }: Props) {
 							</li>
 						))}
 					</ul>
-					<div
-						role='img'
-						aria-label={`Contribution calendar, ${contributions.totalContributions} in total`}
+					<fieldset
+						ref={daysRef}
+						aria-label={`Contribution calendar, ${contributions.totalContributions} in total. Use the arrow keys to move between days.`}
 						className='mt-2 flex gap-[3px]'
+						onKeyDown={moveFocus}
 						onMouseLeave={() => setHovered(null)}
+						onBlur={(event) => {
+							// Only when focus leaves the calendar, not when it moves between days
+							if (!event.currentTarget.contains(event.relatedTarget)) {
+								setHovered(null);
+							}
+						}}
 					>
-						<Weeks contributions={contributions} onHover={setHovered} />
-					</div>
+						<Weeks
+							contributions={contributions}
+							activeIndex={activeIndex}
+							onShow={setHovered}
+							onFocusDay={setActiveIndex}
+						/>
+					</fieldset>
 				</div>
 			</div>
 			<AnimatePresence>
