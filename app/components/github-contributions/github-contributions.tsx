@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import Calendar from './calendar';
-import type { ContributionCalendar } from './github';
 import GithubCalendarSkeleton from './github-calendar-skeleton';
+import type { ContributionCalendar } from './github-schema';
 import GithubStats from './github-stats';
 import YearSelect from './year-select';
 

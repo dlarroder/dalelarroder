@@ -211,6 +211,13 @@ export const features: Feature[] = [
 			const id = ((await link.getAttribute('href')) ?? '').slice(1);
 			await link.tap();
 			await checkLandedOn(page, id, check);
+			check(
+				'closed menu links are out of the tab order',
+				await page.evaluate(
+					() =>
+						document.querySelector<HTMLElement>('#mobile-toc')?.inert === true,
+				),
+			);
 			await shot('landed');
 		},
 	},

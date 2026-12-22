@@ -25,7 +25,7 @@ export function GET() {
 			<title>${escapeXml(post.title)}</title>
 			<link>${url}</link>
 			<guid>${url}</guid>
-			<pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>
+			<pubDate>${new Date(`${post.publishedAt}T00:00:00Z`).toUTCString()}</pubDate>
 			<description>${escapeXml(post.summary)}</description>
 		</item>`;
 	});

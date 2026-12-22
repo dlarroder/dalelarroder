@@ -1,0 +1,6 @@
+language js
+
+`height: $value` where {
+	$value <: r"['\"]auto['\"]",
+	register_diagnostic(span=$value, message="Motion measures height 'auto' and then restores the scroll position, which cancels any scroll that started meanwhile (#410). Collapse with CSS grid rows instead.")
+}

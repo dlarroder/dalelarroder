@@ -1,0 +1,9 @@
+language js
+
+`new Date($arg)` where {
+	$arg <: or {
+		r"(?s)['`\"](?:\d{4}-\d{2}-\d{2}|.*T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?|(?:.*[^Z\d])?)['`\"]",
+		r"(?:[\w.]*\.)?\w*(?:[dD]ate|[dD]ay|At)"
+	},
+	register_diagnostic(span=$arg, message="A date without a time zone is read as UTC or local time depending on its format, so it can show the day before. Use parseDay from app/dates.ts, or give the string a Z.")
+}
