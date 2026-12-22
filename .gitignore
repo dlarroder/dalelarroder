@@ -48,7 +48,9 @@ next-env.d.ts
 *.tsbuildinfo
 
 # local agent and design tooling
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 .impeccable/
 docs/
 AGENTS.md
