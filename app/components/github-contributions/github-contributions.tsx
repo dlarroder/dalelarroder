@@ -18,9 +18,12 @@ const fetcher = async (url: string): Promise<ContributionCalendar> => {
 	return res.json();
 };
 
-export default function GithubContributions() {
-	const thisYear = new Date().getFullYear();
-	const [year, setYear] = useState(thisYear);
+interface Props {
+	years: number[];
+}
+
+export default function GithubContributions({ years }: Props) {
+	const [year, setYear] = useState(years[0]);
 
 	const { data: contributions, error } = useSWR(
 		`/api/github-contributions?year=${year}`,
@@ -31,13 +34,13 @@ export default function GithubContributions() {
 
 	// Only this year's failure hides the section; after an earlier year fails,
 	// the visitor can still pick another
-	if (failed && year === thisYear) return null;
+	if (failed && year === years[0]) return null;
 
 	return (
 		<section>
 			<div className='mb-6 flex flex-wrap items-center justify-between gap-x-6'>
 				<h2 className='text-soft'>github</h2>
-				<YearSelect selectedYear={year} onYearChange={setYear} />
+				<YearSelect years={years} selectedYear={year} onYearChange={setYear} />
 			</div>
 			{failed ? (
 				<p className='text-soft'>couldn&apos;t load {year}.</p>

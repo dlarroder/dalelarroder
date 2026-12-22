@@ -13,5 +13,5 @@
 
 ## Checks
 
-- `bun run verify` runs lint, types and the build, as CI does.
+- `bun run verify` runs lint, types, tests and the build, as CI does.
   `bun run fix` applies safe Biome fixes.

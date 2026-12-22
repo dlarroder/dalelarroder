@@ -1,17 +1,12 @@
 import { getContributions } from 'app/components/github-contributions/fetch-contributions';
 import { GITHUB_USERNAME } from 'app/components/github-contributions/github';
+import { isContributionYear } from 'app/components/github-contributions/years';
 import { type NextRequest, NextResponse } from 'next/server';
-
-const FIRST_YEAR = 2015;
 
 export async function GET(request: NextRequest) {
 	const year = Number(request.nextUrl.searchParams.get('year'));
 
-	if (
-		!Number.isInteger(year) ||
-		year < FIRST_YEAR ||
-		year > new Date().getFullYear()
-	) {
+	if (!isContributionYear(year, new Date())) {
 		return NextResponse.json({ error: 'Invalid year' }, { status: 400 });
 	}
 

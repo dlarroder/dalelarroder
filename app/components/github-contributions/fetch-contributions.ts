@@ -1,5 +1,6 @@
 import 'server-only';
 import type { ContributionCalendar, GithubResponse } from './github';
+import { yearRange } from './years';
 
 const GITHUB_GRAPHQL_ENDPOINT = 'https://api.github.com/graphql';
 
@@ -39,20 +40,7 @@ export async function getContributions(
 		throw new Error('GITHUB_TOKEN is required');
 	}
 
-	const today = new Date();
-	const currentYear = today.getFullYear();
-
-	let from: string;
-	let to: string = today.toISOString();
-
-	if (year === currentYear) {
-		const pastYear = new Date();
-		pastYear.setFullYear(today.getFullYear() - 1);
-		from = pastYear.toISOString();
-	} else {
-		from = new Date(year, 0, 1).toISOString();
-		to = new Date(year, 11, 31, 23, 59, 59).toISOString();
-	}
+	const { from, to } = yearRange(year, new Date());
 
 	const response = await fetch(GITHUB_GRAPHQL_ENDPOINT, {
 		method: 'POST',
