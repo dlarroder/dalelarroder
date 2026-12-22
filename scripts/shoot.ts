@@ -51,7 +51,7 @@ function printList() {
 function freePort() {
 	return new Promise<number>((resolve) => {
 		const server = createServer();
-		server.listen(0, () => {
+		server.listen(0, '127.0.0.1', () => {
 			const address = server.address();
 			server.close(() =>
 				resolve(typeof address === 'object' && address ? address.port : 0),
