@@ -10,3 +10,8 @@
 - One short sentence, on the thing it explains, once. If a commented workaround
   is needed twice, make a shared helper instead of copying the comment.
 - When you change code, update or delete the comments around it.
+
+## Checks
+
+- `bun run verify` runs lint, types and the build, as CI does.
+  `bun run fix` applies safe Biome fixes.

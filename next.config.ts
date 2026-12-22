@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
 	reactStrictMode: true,
 	pageExtensions: ['ts', 'tsx'],
 	reactCompiler: true,
+	agentRules: false,
 	images: {
 		remotePatterns: [new URL('https://i.scdn.co/image/**')],
 	},
@@ -16,6 +17,8 @@ const nextConfig: NextConfig = {
 	},
 	experimental: {
 		turbopackFileSystemCacheForDev: true,
+		// Also writes to AGENTS.md from `next dev`, even with agentRules off
+		agentUpgrade: false,
 	},
 	async rewrites() {
 		return [
