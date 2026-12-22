@@ -43,15 +43,13 @@ export async function getContributions(
 	const currentYear = today.getFullYear();
 
 	let from: string;
-	let to: string = today.toISOString(); // Always set `to` as today
+	let to: string = today.toISOString();
 
 	if (year === currentYear) {
-		// If the year is the current year, set `from` to today minus 1 year
 		const pastYear = new Date();
 		pastYear.setFullYear(today.getFullYear() - 1);
 		from = pastYear.toISOString();
 	} else {
-		// Otherwise, use the standard Jan 1 - Dec 31 range
 		from = new Date(year, 0, 1).toISOString();
 		to = new Date(year, 11, 31, 23, 59, 59).toISOString();
 	}

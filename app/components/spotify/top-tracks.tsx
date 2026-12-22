@@ -2,7 +2,7 @@ import { getTopTracks } from 'app/components/spotify/spotify';
 import Track from './track';
 import type { AlbumImage, Song, TrackInfo } from './types';
 
-// Spotify lists covers largest first (640, 300, 64); 300 stays sharp at 2x without fetching the full size
+// Covers come largest first (640, 300, 64); 300 is sharp enough at 2x
 const pickAlbumImage = (images: AlbumImage[]) =>
 	(images.find((image) => image.width <= 300) ?? images[0])?.url ?? null;
 

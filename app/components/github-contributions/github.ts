@@ -1,4 +1,12 @@
+import { parseISO } from 'date-fns';
+
 export const GITHUB_USERNAME = 'dlarroder';
+
+// GitHub's dates have no time zone; `new Date` would read them as UTC and
+// show the day before anywhere west of it
+export function parseGithubDay(date: string) {
+	return parseISO(date.slice(0, 10));
+}
 
 export type GithubResponse = {
 	user: {

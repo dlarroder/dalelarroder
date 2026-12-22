@@ -22,7 +22,6 @@ export async function generateMetadata(props: {
 		notFound();
 	}
 
-	// The share image comes from opengraph-image.tsx next to this page
 	const url = `https://dalelarroder.com/thoughts/${params.slug}`;
 
 	return {
@@ -58,7 +57,6 @@ export default async function Blog(props: {
 		notFound();
 	}
 
-	// A single heading is not worth navigating
 	const showToc = post.headings.length >= 2;
 
 	return (

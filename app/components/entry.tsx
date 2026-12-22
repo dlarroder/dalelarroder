@@ -6,7 +6,6 @@ interface Props {
 	note?: string;
 }
 
-// A list row: an underlined title with a quiet line below, clickable as one
 export default function Entry({ href, title, note }: Props) {
 	return (
 		<li className='relative'>

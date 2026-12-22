@@ -23,7 +23,6 @@
 	--line: #a3a7ac;
 	--tint: #f1f2f4;
 
-	/* Contribution calendar: empty days, then four steps toward ink */
 	--contribution-0: #eeeff1;
 	--contribution-1: #cdd0d4;
 	--contribution-2: #9a9ea4;
@@ -71,7 +70,6 @@
 		cursor: pointer;
 	}
 
-	/* One visible keyboard focus style for every link and button */
 	:focus-visible {
 		outline: 1.5px solid var(--ink);
 		outline-offset: 4px;

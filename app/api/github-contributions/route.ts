@@ -20,7 +20,6 @@ export async function GET(request: NextRequest) {
 
 		return NextResponse.json(contributions, {
 			headers: {
-				// Cache at the edge so visitors don't each hit the GitHub API
 				'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
 			},
 		});
