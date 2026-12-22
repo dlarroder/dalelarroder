@@ -2,7 +2,7 @@ import { type ChildProcess, execSync, spawn } from 'node:child_process';
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
-import { type BrowserContextOptions, chromium } from 'playwright';
+import { type Browser, type BrowserContextOptions, chromium } from 'playwright';
 import { type Feature, features, type Viewport } from './features';
 
 const VIEWPORTS: Record<Viewport, BrowserContextOptions> = {
@@ -51,7 +51,7 @@ function printList() {
 function freePort() {
 	return new Promise<number>((resolve) => {
 		const server = createServer();
-		server.listen(0, () => {
+		server.listen(0, '127.0.0.1', () => {
 			const address = server.address();
 			server.close(() =>
 				resolve(typeof address === 'object' && address ? address.port : 0),
@@ -99,17 +99,33 @@ function evidenceLabel(baseUrl: string | undefined) {
 	return dirty ? `${sha}-dirty` : sha;
 }
 
+async function canRecordVideo(browser: Browser, dir: string) {
+	const context = await browser.newContext({ recordVideo: { dir } });
+	try {
+		await context.newPage();
+		return true;
+	} catch (error) {
+		if (!String(error).includes('ffmpeg')) throw error;
+		console.warn('ffmpeg is missing; skipping recordings');
+		return false;
+	} finally {
+		await context.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
 async function runFeature(
-	browser: Awaited<ReturnType<typeof chromium.launch>>,
+	browser: Browser,
 	baseUrl: string,
 	feature: Feature,
 	viewport: Viewport,
 	motion: Result['motion'],
 	outDir: string,
+	canRecord: boolean,
 ): Promise<Result> {
 	const dir = path.join(outDir, `${feature.name}-${viewport}-${motion}`);
 	mkdirSync(dir, { recursive: true });
-	const record = motion === 'no-preference';
+	const record = canRecord && motion === 'no-preference';
 	const context = await browser.newContext({
 		...VIEWPORTS[viewport],
 		reducedMotion: motion,
@@ -190,6 +206,10 @@ async function main() {
 	});
 	const results: Result[] = [];
 	try {
+		const canRecord = await canRecordVideo(
+			browser,
+			path.join(outDir, 'recording-probe'),
+		);
 		for (const feature of selected) {
 			for (const viewport of feature.viewports) {
 				for (const motion of MOTIONS) {
@@ -200,6 +220,7 @@ async function main() {
 						viewport,
 						motion,
 						outDir,
+						canRecord,
 					);
 					results.push(result);
 					for (const { name, pass, detail } of result.checks) {
