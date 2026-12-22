@@ -1,0 +1,240 @@
+import type { Page } from 'playwright';
+
+export type Viewport = 'desktop' | 'phone';
+
+export interface Run {
+	page: Page;
+	viewport: Viewport;
+	check: (name: string, pass: boolean, detail?: string) => void;
+	shot: (name: string) => Promise<void>;
+}
+
+export interface Feature {
+	name: string;
+	path: string;
+	files: string[];
+	viewports: Viewport[];
+	run: (run: Run) => Promise<void>;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+
+function spokenDate(isoDay: string) {
+	const [year, month, day] = isoDay.split('-').map(Number);
+	return `${MONTHS[month - 1]} ${day}, ${year}`;
+}
+
+function daysBefore(isoDay: string, days: number) {
+	return new Date(Date.parse(isoDay) - days * DAY).toISOString().slice(0, 10);
+}
+
+async function waitForScrollToSettle(page: Page) {
+	let previous = Number.NaN;
+	let steady = 0;
+	for (let reading = 0; reading < 70 && steady < 4; reading++) {
+		await page.waitForTimeout(150);
+		const scrollY = await page.evaluate(() => window.scrollY);
+		steady = scrollY === previous ? steady + 1 : 0;
+		previous = scrollY;
+	}
+}
+
+async function checkLandedOn(page: Page, id: string, check: Run['check']) {
+	await waitForScrollToSettle(page);
+	const top = await page.evaluate(
+		(target) => document.getElementById(target)?.getBoundingClientRect().top,
+		id,
+	);
+	check(
+		'heading lands near the top',
+		top !== undefined && top >= 0 && top <= 120,
+		`top = ${top}px`,
+	);
+	const hash = await page.evaluate(() => location.hash);
+	check('URL hash names the heading', hash === `#${id}`, hash);
+}
+
+const POST = '/thoughts/react-under-the-hood';
+
+export const features: Feature[] = [
+	{
+		name: 'calendar-tooltip',
+		path: '/stats',
+		files: [
+			'app/components/github-contributions/calendar.tsx',
+			'app/components/github-contributions/activity-tooltip.tsx',
+		],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			const days = page.locator('fieldset button');
+			const last = days.last();
+			await last.waitFor();
+			const date = (await last.getAttribute('data-date')) ?? '';
+			const label = (await last.getAttribute('aria-label')) ?? '';
+			check(
+				'day label says the day GitHub sent',
+				label.endsWith(spokenDate(date)),
+				`${date} → "${label}"`,
+			);
+
+			if (viewport === 'phone') await last.tap();
+			else await last.hover();
+			const tooltip = page.getByText(label, { exact: true });
+			await tooltip.waitFor();
+			await page.waitForTimeout(500);
+			const box = await tooltip.boundingBox();
+			const width = page.viewportSize()?.width ?? 0;
+			check(
+				'tooltip stays on screen',
+				box !== null && box.x >= 0 && box.x + box.width <= width,
+				box
+					? `x ${Math.round(box.x)}–${Math.round(box.x + box.width)} of ${width}`
+					: 'no box',
+			);
+			const day = await last.boundingBox();
+			if (box && day) {
+				const offCentre = box.x + box.width / 2 - (day.x + day.width / 2);
+				const toEdge = Math.min(box.x, width - box.x - box.width);
+				check(
+					'tooltip is centred over the day, or 8px from the edge',
+					Math.abs(offCentre) < 1 || Math.abs(toEdge - 8) < 1,
+					`${offCentre.toFixed(1)}px off centre, ${toEdge.toFixed(1)}px from the edge`,
+				);
+			}
+			await shot('last-day');
+
+			if (viewport === 'desktop') await last.click();
+			await page.keyboard.press('ArrowLeft');
+			const focused = await page.evaluate(
+				() => (document.activeElement as HTMLElement | null)?.dataset.date,
+			);
+			check(
+				'ArrowLeft moves back a week',
+				focused === daysBefore(date, 7),
+				`${date} → ${focused}`,
+			);
+			const focusedLabel = await page
+				.locator(`fieldset button[data-date="${focused}"]`)
+				.getAttribute('aria-label');
+			await page.getByText(focusedLabel ?? '', { exact: true }).waitFor();
+			await shot('week-before');
+
+			await page.keyboard.press('Home');
+			const firstLabel = await days.first().getAttribute('aria-label');
+			const firstTooltip = page.getByText(firstLabel ?? '', { exact: true });
+			await firstTooltip.waitFor();
+			await page.waitForTimeout(500);
+			const firstBox = await firstTooltip.boundingBox();
+			check(
+				'Home moves to the first day, tooltip still on screen',
+				firstBox !== null &&
+					firstBox.x >= 7 &&
+					firstBox.x + firstBox.width <= width,
+				firstBox ? `x ${Math.round(firstBox.x)}` : 'no box',
+			);
+			await shot('first-day');
+
+			await page.keyboard.press('Tab');
+			await page.waitForTimeout(400);
+			check(
+				'tooltip hides when focus leaves',
+				(await firstTooltip.count()) === 0,
+			);
+		},
+	},
+	{
+		name: 'year-switch',
+		path: '/stats',
+		files: [
+			'app/components/github-contributions/year-select.tsx',
+			'app/components/github-contributions/years.ts',
+			'app/api/github-contributions/route.ts',
+		],
+		viewports: ['desktop'],
+		async run({ page, check, shot }) {
+			const buttons = page.locator('button[aria-pressed]');
+			await buttons.first().waitFor();
+			const years = (await buttons.allInnerTexts()).map(Number);
+			const today = new Date().toISOString().slice(0, 10);
+
+			for (const [index, year] of years.entries()) {
+				await buttons.nth(index).click();
+				const [first, last] =
+					index === 0
+						? [daysBefore(today, 365), today]
+						: [`${year}-01-01`, `${year}-12-31`];
+				const loaded = await page
+					.waitForFunction(
+						(want) => {
+							const days =
+								document.querySelectorAll<HTMLElement>('fieldset button');
+							return days[days.length - 1]?.dataset.date === want;
+						},
+						last,
+						{ timeout: 15_000 },
+					)
+					.then(() => true)
+					.catch(() => false);
+				const shown = await page.evaluate(() => {
+					const days =
+						document.querySelectorAll<HTMLElement>('fieldset button');
+					return [days[0]?.dataset.date, days[days.length - 1]?.dataset.date];
+				});
+				check(
+					`${year} shows its own days`,
+					loaded && (index === 0 ? shown[0] !== undefined : shown[0] === first),
+					`${shown[0]} to ${shown[1]}`,
+				);
+			}
+			await shot(`year-${years.at(-1)}`);
+		},
+	},
+	{
+		name: 'toc-mobile',
+		path: POST,
+		files: [
+			'app/thoughts/[slug]/table-of-contents-mobile.tsx',
+			'app/thoughts/[slug]/use-active-headings.ts',
+		],
+		viewports: ['phone'],
+		async run({ page, check, shot }) {
+			await page.evaluate(() => window.scrollTo(0, 900));
+			const menu = page.locator('button[aria-controls="mobile-toc"]');
+			await menu.tap();
+			const link = page.locator('#mobile-toc a').nth(2);
+			await link.waitFor();
+			// #410 only shows once the menu has finished opening, as it has for a reader
+			await page.waitForTimeout(500);
+			await shot('menu-open');
+
+			const id = ((await link.getAttribute('href')) ?? '').slice(1);
+			await link.tap();
+			await checkLandedOn(page, id, check);
+			await shot('landed');
+		},
+	},
+	{
+		name: 'toc-desktop',
+		path: POST,
+		files: [
+			'app/thoughts/[slug]/table-of-contents.tsx',
+			'app/thoughts/[slug]/use-active-headings.ts',
+		],
+		viewports: ['desktop'],
+		async run({ page, check, shot }) {
+			const link = page
+				.getByRole('navigation', { name: 'Table of contents' })
+				.locator('a')
+				.nth(2);
+			const id = ((await link.getAttribute('href')) ?? '').slice(1);
+			await link.click();
+			await checkLandedOn(page, id, check);
+			check(
+				'the clicked heading is marked current',
+				(await link.getAttribute('aria-current')) === 'location',
+			);
+			await shot('landed');
+		},
+	},
+];

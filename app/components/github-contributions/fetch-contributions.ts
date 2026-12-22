@@ -1,4 +1,5 @@
 import 'server-only';
+import { fixtureContributions } from './fixture-contributions';
 import type { ContributionCalendar, GithubResponse } from './github';
 import { yearRange } from './years';
 
@@ -34,6 +35,10 @@ export async function getContributions(
 	username: string,
 	year: number,
 ): Promise<ContributionCalendar> {
+	if (process.env.STATS_FIXTURES) {
+		return fixtureContributions(year, new Date());
+	}
+
 	const github_token = process.env.GITHUB_TOKEN;
 
 	if (!github_token) {
