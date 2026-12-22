@@ -6,7 +6,7 @@
   non-obvious why.
 - Before commenting a workaround, try to remove it. If it has to stay, say what
   forces it, so the next person knows when it can go.
-- No narration, no restating names, no change history, no TODOs without an issue.
+- No narration, no restating names, no change history.
 - One short sentence, on the thing it explains, once. If a commented workaround
   is needed twice, make a shared helper instead of copying the comment.
 - When you change code, update or delete the comments around it.
