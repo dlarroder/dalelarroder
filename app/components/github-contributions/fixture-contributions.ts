@@ -1,4 +1,4 @@
-import type { ContributionCalendar } from './github';
+import type { ContributionCalendar } from './github-schema';
 import { yearRange } from './years';
 
 const DAY = 24 * 60 * 60 * 1000;

@@ -1,12 +1,12 @@
+import { parseDay } from 'app/dates';
 import { format } from 'date-fns';
 import StatItem, { StatList } from '../stat-item';
 import {
-	type ContributionCalendar,
 	getBestDay,
 	getDaysFromContribution,
 	getLongestStreak,
-	parseGithubDay,
 } from './github';
+import type { ContributionCalendar } from './github-schema';
 
 interface Props {
 	contributions?: ContributionCalendar;
@@ -42,7 +42,7 @@ export default function GithubStats({ contributions }: Props) {
 			{bestDay.count > 0 && (
 				<StatItem label='best day'>
 					{bestDay.count} on{' '}
-					{format(parseGithubDay(bestDay.day), 'MMM d').toLowerCase()}
+					{format(parseDay(bestDay.day), 'MMM d').toLowerCase()}
 				</StatItem>
 			)}
 			<StatItem label='on average'>{Math.round(average)} a day</StatItem>

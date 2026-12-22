@@ -8,6 +8,11 @@
   "files": {
     "ignoreUnknown": false
   },
+  "plugins": [
+    "./lint/no-date-from-string.grit",
+    "./lint/no-motion-height-auto.grit",
+    "./lint/no-style-cast.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "tab",

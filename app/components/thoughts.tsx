@@ -1,4 +1,5 @@
-import { format, parseISO } from 'date-fns';
+import { parseDay } from 'app/dates';
+import { format } from 'date-fns';
 import Link from 'next/link';
 import type { PostSummary } from '../thoughts/utils';
 import RowSection from './row-section';
@@ -37,7 +38,7 @@ export function Thoughts({ posts }: { posts: PostSummary[] }) {
 									dateTime={post.publishedAt}
 									className='shrink-0 text-soft max-sm:hidden'
 								>
-									{format(parseISO(post.publishedAt), 'MMM d').toLowerCase()}
+									{format(parseDay(post.publishedAt), 'MMM d').toLowerCase()}
 								</time>
 							</li>
 						))}

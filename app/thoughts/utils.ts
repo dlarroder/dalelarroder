@@ -13,10 +13,7 @@ export function getPosts(): PostSummary[] {
 	return (
 		allPosts
 			.filter((post) => !post.draft && !post.archived)
-			.sort(
-				(a, b) =>
-					new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-			)
+			.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 			// Only what the listing needs, so compiled MDX never reaches the client
 			.map(({ slug, title, summary, blurb, publishedAt, date }) => ({
 				slug,

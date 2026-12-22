@@ -1,37 +1,6 @@
-import { parseISO } from 'date-fns';
+import type { ContributionCalendar } from './github-schema';
 
 export const GITHUB_USERNAME = 'dlarroder';
-
-// GitHub's dates have no time zone; `new Date` would read them as UTC and
-// show the day before anywhere west of it
-export function parseGithubDay(date: string) {
-	return parseISO(date.slice(0, 10));
-}
-
-export type GithubResponse = {
-	user: {
-		contributionsCollection: {
-			contributionCalendar: {
-				colors: string[];
-				totalContributions: number;
-				weeks: {
-					contributionDays: {
-						color: string;
-						date: string;
-						contributionCount: number;
-					}[];
-					firstDay: string;
-				}[];
-				months: { firstDay: string; name: string; totalWeeks: number }[];
-			};
-		};
-	};
-};
-
-type GithubUser = GithubResponse['user'];
-
-export type ContributionCalendar =
-	GithubUser['contributionsCollection']['contributionCalendar'];
 
 type ContributionWeeks = ContributionCalendar['weeks'];
 

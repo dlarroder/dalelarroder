@@ -1,0 +1,6 @@
+language js
+
+`$value as $type` where {
+	$type <: r"(?:React\.)?(?:MotionStyle|CSSProperties)",
+	register_diagnostic(span=$type, message="Casting a style hides properties its type doesn't allow, like CSS variables Motion won't animate. Compute the value with a motion value or useTransform instead.")
+}

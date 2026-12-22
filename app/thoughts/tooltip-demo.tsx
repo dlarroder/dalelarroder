@@ -28,8 +28,11 @@ export default function TooltipDemo({ glide = false }: Props) {
 
 	return (
 		<div className='mt-5 flex justify-center rounded-[10px] bg-tint px-4 pt-16 pb-8'>
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: only clears the tooltip; the buttons work by keyboard */}
-			<div className='relative flex' onMouseLeave={() => setHovered(null)}>
+			<fieldset
+				aria-label='Commits this week'
+				className='relative flex'
+				onMouseLeave={() => setHovered(null)}
+			>
 				{days.map((day) => {
 					const show = (element: HTMLElement) =>
 						setHovered({
@@ -72,7 +75,7 @@ export default function TooltipDemo({ glide = false }: Props) {
 						</motion.div>
 					)}
 				</AnimatePresence>
-			</div>
+			</fieldset>
 		</div>
 	);
 }

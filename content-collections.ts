@@ -1,10 +1,11 @@
 import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX, type Options } from '@content-collections/mdx';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { z } from 'zod';
+import { parseDay } from './app/dates';
 import { codeThemeDark, codeThemeLight } from './app/thoughts/code-theme';
 import { extractHeadings } from './app/thoughts/extract-headings';
 
@@ -42,7 +43,7 @@ const posts = defineCollection({
 			...post,
 			slug: document._meta.path,
 			// Formatted at build time so server and client never disagree on the day
-			date: format(parseISO(post.publishedAt), 'MMMM d, yyyy'),
+			date: format(parseDay(post.publishedAt), 'MMMM d, yyyy'),
 			headings: extractHeadings(content),
 			mdx,
 		};

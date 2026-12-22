@@ -1,6 +1,6 @@
 import 'server-only';
 import { fixtureContributions } from './fixture-contributions';
-import type { ContributionCalendar, GithubResponse } from './github';
+import { type ContributionCalendar, githubResponse } from './github-schema';
 import { yearRange } from './years';
 
 const GITHUB_GRAPHQL_ENDPOINT = 'https://api.github.com/graphql';
@@ -64,6 +64,6 @@ export async function getContributions(
 		);
 	}
 
-	return (result.data as GithubResponse).user.contributionsCollection
+	return githubResponse.parse(result.data).user.contributionsCollection
 		.contributionCalendar;
 }

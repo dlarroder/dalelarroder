@@ -3,7 +3,7 @@
 import { AnimatePresence } from 'motion/react';
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import ActivityTooltip, { describeDay } from './activity-tooltip';
-import type { ContributionCalendar } from './github';
+import type { ContributionCalendar } from './github-schema';
 
 const CELL = 10;
 const GAP = 3;

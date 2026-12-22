@@ -48,10 +48,6 @@ export default function TableOfContentsMobile({
 	const [visible, setVisible] = useState(false);
 	const [open, setOpen] = useState(false);
 	const range = useActiveHeadings(headings.map((heading) => heading.id));
-	// The heading to scroll to once the list has closed. Closing animates the
-	// list's height from auto, and Motion puts the page back where it was
-	// after measuring that, which would cancel a scroll already under way.
-	const pendingHeading = useRef<string | null>(null);
 
 	// Only top-level sections, so the list stays short on a phone
 	const sections = headings
@@ -130,50 +126,41 @@ export default function TableOfContentsMobile({
 							<path d='m6 9 6 6 6-6' />
 						</svg>
 					</button>
-					<AnimatePresence
-						initial={false}
-						onExitComplete={() => {
-							if (pendingHeading.current) {
-								scrollToHeading(pendingHeading.current);
-								pendingHeading.current = null;
-							}
-						}}
-					>
-						{open && (
-							<motion.nav
-								id='mobile-toc'
-								aria-label='Table of contents'
-								initial={{ height: 0, opacity: 0 }}
-								animate={{ height: 'auto', opacity: 1 }}
-								exit={{ height: 0, opacity: 0 }}
-								transition={{ duration: 0.2, ease: 'easeOut' }}
-							>
-								<ol className='max-h-[60svh] overflow-y-auto px-4 pb-3 text-sm'>
-									{sections.map((section) => (
-										<li key={section.id}>
-											<a
-												href={`#${section.id}`}
-												onClick={(event) => {
-													event.preventDefault();
-													pendingHeading.current = section.id;
-													setOpen(false);
-												}}
-												aria-current={
-													section.id === currentId ? 'location' : undefined
-												}
-												className={classNames(
-													'block truncate py-1.5 pl-8',
-													section.id === currentId ? 'text-ink' : 'text-soft',
-												)}
-											>
-												{section.text}
-											</a>
-										</li>
-									))}
-								</ol>
-							</motion.nav>
+					<nav
+						id='mobile-toc'
+						aria-label='Table of contents'
+						inert={!open}
+						className={classNames(
+							'grid overflow-hidden ease-out motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200',
+							open
+								? 'grid-rows-[1fr] opacity-100'
+								: 'grid-rows-[0fr] opacity-0',
 						)}
-					</AnimatePresence>
+					>
+						<ol className='max-h-[60svh] min-h-0 overflow-y-auto px-4 pb-3 text-sm'>
+							{sections.map((section) => (
+								<li key={section.id}>
+									<a
+										href={`#${section.id}`}
+										onClick={(event) => {
+											event.preventDefault();
+											setOpen(false);
+											scrollToHeading(section.id);
+										}}
+										aria-current={
+											section.id === currentId ? 'location' : undefined
+										}
+										className={classNames(
+											'block truncate py-1.5 pl-8',
+											section.id === currentId ? 'text-ink' : 'text-soft',
+										)}
+									>
+										{section.text}
+									</a>
+								</li>
+							))}
+						</ol>
+					</nav>
 				</motion.div>
 			)}
 		</AnimatePresence>
