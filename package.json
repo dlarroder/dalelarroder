@@ -11,7 +11,8 @@
     "typecheck": "bun scripts/generate-content.ts && next typegen && tsc --noEmit",
     "test": "TZ=UTC bun test && TZ=Asia/Manila bun test && TZ=America/Los_Angeles bun test",
     "shoot": "bun scripts/shoot.ts",
-    "verify": "bun run lint && bun run typecheck && bun run test && bun run build",
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "verify": "bun run check && bun run build",
     "prepare": "husky"
   },
   "dependencies": {
