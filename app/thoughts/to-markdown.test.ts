@@ -4,21 +4,22 @@ import { toMarkdown } from './to-markdown';
 const post = {
 	title: 'A post',
 	summary: 'What it is about.',
-	date: 'December 22, 2026',
+	publishedAt: '2026-12-22',
 	content: '',
 };
 const url = 'https://example.com/thoughts/a-post';
+const details = `- Author: Dale Larroder\n- Published: 2026-12-22\n- URL: <${url}>`;
 const convert = (content: string) => toMarkdown({ ...post, content }, url);
 
-test('starts with the title, summary, date and link to the post', () => {
+test('starts with the title, summary and details', () => {
 	expect(convert('Hello.')).toBe(
-		`# A post\n\n> What it is about.\n\nDecember 22, 2026 · ${url}\n\nHello.\n`,
+		`# A post\n\nWhat it is about.\n\n${details}\n\n---\n\nHello.\n`,
 	);
 });
 
 test('leaves out an empty summary', () => {
 	expect(toMarkdown({ ...post, summary: '', content: 'Hello.' }, url)).toBe(
-		`# A post\n\nDecember 22, 2026 · ${url}\n\nHello.\n`,
+		`# A post\n\n${details}\n\n---\n\nHello.\n`,
 	);
 });
 

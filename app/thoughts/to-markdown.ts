@@ -3,7 +3,12 @@ import { markCode } from './mark-code';
 const COMPONENT = /^\s*<[A-Z][^>]*\/>\s*$/;
 const SITE_LINK = /\]\((\/(?!\/)[^)]*)\)/g;
 
-type Post = { title: string; summary: string; date: string; content: string };
+type Post = {
+	title: string;
+	summary: string;
+	publishedAt: string;
+	content: string;
+};
 
 export function toMarkdown(post: Post, url: string) {
 	const { origin } = new URL(url);
@@ -19,8 +24,9 @@ export function toMarkdown(post: Post, url: string) {
 
 	const sections = [
 		`# ${post.title}`,
-		post.summary && `> ${post.summary}`,
-		`${post.date} · ${url}`,
+		post.summary,
+		`- Author: Dale Larroder\n- Published: ${post.publishedAt}\n- URL: <${url}>`,
+		'---',
 		body,
 	];
 
