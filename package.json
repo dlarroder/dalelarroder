@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "serve": "next start",
-    "lint": "biome check --error-on-warnings .",
+    "lint": "biome check --error-on-warnings . && bun scripts/check-todos.ts",
     "fix": "biome check --write .",
     "typecheck": "bun scripts/generate-content.ts && next typegen && tsc --noEmit",
     "test": "TZ=UTC bun test && TZ=Asia/Manila bun test && TZ=America/Los_Angeles bun test",
