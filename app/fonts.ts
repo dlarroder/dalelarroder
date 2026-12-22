@@ -7,7 +7,6 @@ export const hanken = Hanken_Grotesk({
 	display: 'swap',
 });
 
-// Only for the opening phrase on each page and post titles
 export const caslon = Libre_Caslon_Text({
 	weight: '400',
 	style: 'italic',

@@ -1,13 +1,7 @@
 'use client';
 
 import { AnimatePresence } from 'motion/react';
-import {
-	type KeyboardEvent,
-	memo,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from 'react';
+import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import ActivityTooltip, { describeDay } from './activity-tooltip';
 import type { ContributionCalendar } from './github';
 
@@ -23,7 +17,6 @@ interface HoveredDay {
 	y: number;
 }
 
-// Where the tooltip goes for a day's cell
 function placeOver(cell: HTMLElement): HoveredDay {
 	const { left, top, width } = cell.getBoundingClientRect();
 	return {
@@ -36,19 +29,12 @@ function placeOver(cell: HTMLElement): HoveredDay {
 
 interface WeeksProps {
 	contributions: ContributionCalendar;
-	// The one day that Tab lands on
 	activeIndex: number;
 	onShow: (day: HoveredDay) => void;
 	onFocusDay: (index: number) => void;
 }
 
-// Memoised so moving the mouse across the days only redraws the tooltip
-const Weeks = memo(function Weeks({
-	contributions,
-	activeIndex,
-	onShow,
-	onFocusDay,
-}: WeeksProps) {
+function Weeks({ contributions, activeIndex, onShow, onFocusDay }: WeeksProps) {
 	const { weeks, colors } = contributions;
 	// Days are numbered in date order, so a week is always 7 apart
 	let index = 0;
@@ -86,9 +72,8 @@ const Weeks = memo(function Weeks({
 			})}
 		</div>
 	));
-});
+}
 
-// How far each key moves, in days
 const STEPS: Record<string, number> = {
 	ArrowUp: -1,
 	ArrowDown: 1,
@@ -118,7 +103,6 @@ export default function Calendar({ contributions }: Props) {
 		else if (event.key in STEPS) next = activeIndex + STEPS[event.key];
 		else return;
 
-		// Arrows shouldn't also scroll the page
 		event.preventDefault();
 		next = Math.min(Math.max(next, 0), totalDays - 1);
 		daysRef.current

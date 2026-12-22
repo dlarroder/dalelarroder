@@ -53,12 +53,10 @@ async function fetchWakatime<T>(path: string): Promise<T | null> {
 	return null;
 }
 
-// https://wakatime.com/developers#all_time_since_today
 export const getAllTimeStats = cache(() =>
 	fetchWakatime<WakaTimeAllTimeStats>('/users/current/all_time_since_today'),
 );
 
-// https://wakatime.com/developers#stats
 export const getStatsThisWeek = cache(() =>
 	fetchWakatime<UserStats>('/users/current/stats/last_7_days'),
 );

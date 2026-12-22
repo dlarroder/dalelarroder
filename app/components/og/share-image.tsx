@@ -1,9 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-// Share images and icons are rendered at build time with Satori, which
-// needs raw font files rather than next/font, so the two families are fetched
-// from Google Fonts. On a failed fetch they fall back to Satori's default font
-// instead of failing the build.
 const BACKGROUND = '#fdfdfd';
 const INK = '#1c1d1f';
 const SOFT = '#63666a';
@@ -15,6 +11,8 @@ const FONTS = {
 	caslon: { name: 'Caslon', family: 'Libre Caslon Text:ital@1', weight: 400 },
 } as const;
 
+// Satori needs raw font files, not next/font. A failed fetch falls back to
+// Satori's default font instead of failing the build.
 async function loadFont(key: keyof typeof FONTS) {
 	const { name, family, weight } = FONTS[key];
 	const params = new URLSearchParams({ family });
@@ -47,7 +45,6 @@ interface ShareImageProps {
 	detail: string;
 }
 
-// The top of a page: the name, then the italic line, then a quiet one
 export async function renderShareImage({ title, detail }: ShareImageProps) {
 	return new ImageResponse(
 		<div
@@ -85,7 +82,6 @@ export async function renderShareImage({ title, detail }: ShareImageProps) {
 	);
 }
 
-// Favicon and home-screen icon: an italic d on an ink disc
 export async function renderIcon(size: number) {
 	return new ImageResponse(
 		<div

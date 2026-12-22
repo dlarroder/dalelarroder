@@ -1,6 +1,6 @@
 'use client';
 
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import {
 	type MotionStyle,
 	motion,
@@ -9,9 +9,9 @@ import {
 } from 'motion/react';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { parseGithubDay } from './github';
 
 const SPRING = { stiffness: 500, damping: 40 };
-// Space kept between the bubble and the edges of the screen
 const EDGE = 8;
 
 interface Props {
@@ -21,12 +21,9 @@ interface Props {
 	y: number;
 }
 
-// Shared with the calendar, which gives screen readers the same words
 export function describeDay(count: number, date: string) {
-	// GitHub's dates have no time zone; `new Date` would read them as UTC and
-	// show the day before anywhere west of it
 	const formattedDate = format(
-		parseISO(date.slice(0, 10)),
+		parseGithubDay(date),
 		'MMM d, yyyy',
 	).toLowerCase();
 

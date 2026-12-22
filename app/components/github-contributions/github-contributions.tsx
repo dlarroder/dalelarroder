@@ -29,8 +29,8 @@ export default function GithubContributions() {
 
 	const failed = error && !contributions;
 
-	// Nothing to show at all. An earlier year that fails keeps the section, so
-	// the visitor can pick another one.
+	// Only this year's failure hides the section; after an earlier year fails,
+	// the visitor can still pick another
 	if (failed && year === thisYear) return null;
 
 	return (

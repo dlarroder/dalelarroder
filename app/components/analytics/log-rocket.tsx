@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-// Fallback for browsers without requestIdleCallback (older Safari)
+// Safari has no requestIdleCallback
 const IDLE_FALLBACK_MS = 2000;
 
 export default function LogRocket() {

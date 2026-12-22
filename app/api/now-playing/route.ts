@@ -7,7 +7,8 @@ export async function GET() {
 
 		return NextResponse.json(nowPlaying, {
 			headers: {
-				// Clients poll every 15s; let the CDN share one response across visitors
+				// Matches NowPlaying's refreshInterval, so the CDN serves one response
+				// to everyone polling
 				'Cache-Control': 's-maxage=15, stale-while-revalidate=30',
 			},
 		});
