@@ -3,8 +3,8 @@ import StatItem, { StatList } from '../stat-item';
 import {
 	type ContributionCalendar,
 	getBestDay,
-	getContributionStreak,
 	getDaysFromContribution,
+	getLongestStreak,
 	parseGithubDay,
 } from './github';
 
@@ -26,7 +26,7 @@ export default function GithubStats({ contributions }: Props) {
 
 	const { weeks, totalContributions } = contributions;
 	const bestDay = getBestDay(weeks);
-	const { longestStreak } = getContributionStreak(
+	const longestStreak = getLongestStreak(
 		weeks.flatMap((week) => week.contributionDays),
 	);
 	const average = totalContributions / getDaysFromContribution(weeks);

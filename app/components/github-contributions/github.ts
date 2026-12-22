@@ -37,14 +37,6 @@ type ContributionWeeks = ContributionCalendar['weeks'];
 
 type ContributionDay = ContributionWeeks[0]['contributionDays'][0];
 
-type ContributionStreak = {
-	longestStreak: number;
-	currentStreak: number;
-	longestStreakStart: string | null;
-	longestStreakEnd: string | null;
-	currentStreakStart: string | null;
-};
-
 export const getBestDay = (weeks: ContributionWeeks) => {
 	let bestDay: { day: string; count: number } = { day: '', count: 0 };
 
@@ -63,53 +55,18 @@ export const getDaysFromContribution = (weeks: ContributionWeeks) => {
 	return weeks.flatMap((week) => week.contributionDays).length;
 };
 
-export function getContributionStreak(
-	contributionDays: ContributionDay[],
-): ContributionStreak {
-	let longestStreak = 0;
-	let currentStreak = 0;
-	let tempStreak = 0;
-	let longestStreakStart: string | null = null;
-	let longestStreakEnd: string | null = null;
-	let currentStreakStart: string | null = null;
+// GitHub returns every day in the range, so neighbours in the list are
+// consecutive days
+export function getLongestStreak(
+	contributionDays: Pick<ContributionDay, 'contributionCount'>[],
+) {
+	let longest = 0;
+	let run = 0;
 
-	let previousDate: Date | null = null;
-
-	for (const { date, contributionCount } of contributionDays) {
-		const currentDate = new Date(date);
-
-		if (contributionCount > 0) {
-			if (
-				previousDate &&
-				currentDate.getTime() - previousDate.getTime() === 86400000
-			) {
-				tempStreak++;
-			} else {
-				tempStreak = 1;
-				currentStreakStart = date;
-			}
-
-			if (tempStreak > longestStreak) {
-				longestStreak = tempStreak;
-				longestStreakStart = currentStreakStart;
-				longestStreakEnd = date;
-			}
-
-			currentStreak = tempStreak;
-		} else {
-			tempStreak = 0;
-			currentStreak = 0;
-			currentStreakStart = null;
-		}
-
-		previousDate = currentDate;
+	for (const { contributionCount } of contributionDays) {
+		run = contributionCount > 0 ? run + 1 : 0;
+		longest = Math.max(longest, run);
 	}
 
-	return {
-		longestStreak,
-		currentStreak,
-		longestStreakStart,
-		longestStreakEnd,
-		currentStreakStart,
-	};
+	return longest;
 }
