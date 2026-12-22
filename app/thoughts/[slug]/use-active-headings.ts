@@ -71,15 +71,20 @@ export function useActiveHeadings(ids: string[]) {
 
 // Smooth unless the visitor prefers less motion. scrollIntoView already applies
 // the heading's scroll margin, and replaceState keeps Back pointing at the list.
+export function scrollToHeading(id: string) {
+	const target = document.getElementById(id);
+	if (!target) return;
+	const reduceMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)',
+	).matches;
+	target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+	history.replaceState(null, '', `#${id}`);
+}
+
 export function useScrollToHeading() {
 	return (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-		const target = document.getElementById(id);
-		if (!target) return;
+		if (!document.getElementById(id)) return;
 		event.preventDefault();
-		const reduceMotion = window.matchMedia(
-			'(prefers-reduced-motion: reduce)',
-		).matches;
-		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-		history.replaceState(null, '', `#${id}`);
+		scrollToHeading(id);
 	};
 }

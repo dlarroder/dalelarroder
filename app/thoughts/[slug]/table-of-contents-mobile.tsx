@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { AnimatePresence, motion, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { TocHeading } from '../extract-headings';
-import { useActiveHeadings, useScrollToHeading } from './use-active-headings';
+import { scrollToHeading, useActiveHeadings } from './use-active-headings';
 
 function ProgressRing() {
 	const { scrollYProgress } = useScroll();
@@ -48,7 +48,10 @@ export default function TableOfContentsMobile({
 	const [visible, setVisible] = useState(false);
 	const [open, setOpen] = useState(false);
 	const range = useActiveHeadings(headings.map((heading) => heading.id));
-	const scrollToHeading = useScrollToHeading();
+	// The heading to scroll to once the list has closed. Closing animates the
+	// list's height from auto, and Motion puts the page back where it was
+	// after measuring that, which would cancel a scroll already under way.
+	const pendingHeading = useRef<string | null>(null);
 
 	// Only top-level sections, so the list stays short on a phone
 	const sections = headings
@@ -127,7 +130,15 @@ export default function TableOfContentsMobile({
 							<path d='m6 9 6 6 6-6' />
 						</svg>
 					</button>
-					<AnimatePresence initial={false}>
+					<AnimatePresence
+						initial={false}
+						onExitComplete={() => {
+							if (pendingHeading.current) {
+								scrollToHeading(pendingHeading.current);
+								pendingHeading.current = null;
+							}
+						}}
+					>
 						{open && (
 							<motion.nav
 								id='mobile-toc'
@@ -143,7 +154,8 @@ export default function TableOfContentsMobile({
 											<a
 												href={`#${section.id}`}
 												onClick={(event) => {
-													scrollToHeading(event, section.id);
+													event.preventDefault();
+													pendingHeading.current = section.id;
 													setOpen(false);
 												}}
 												aria-current={
