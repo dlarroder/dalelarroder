@@ -15,3 +15,8 @@
 
 - `bun run verify` runs lint, types, tests and the build, as CI does.
   `bun run fix` applies safe Biome fixes.
+- For a UI change, `bun run shoot --list` maps features to their pages and
+  files. `bun run shoot <feature>` drives the page with real input, checks the
+  result and saves screenshots to `.evidence/`. Run it with `--base-url
+  https://www.dalelarroder.com` for the "before", and add a check to
+  `scripts/features.ts` when a bug gets past it.
