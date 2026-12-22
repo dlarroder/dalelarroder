@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "serve": "next start",
-    "lint": "biome check --write .",
-    "format": "biome format --write .",
-    "check": "biome check .",
+    "lint": "biome check --error-on-warnings .",
+    "fix": "biome check --write .",
+    "typecheck": "bun scripts/generate-content.ts && next typegen && tsc --noEmit",
+    "verify": "bun run lint && bun run typecheck && bun run build",
     "prepare": "husky"
   },
   "dependencies": {
@@ -44,10 +45,9 @@
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx|json|css|md|mdx)": [
-      "biome check --write --no-errors-on-unmatched"
+      "biome check --write --error-on-warnings --no-errors-on-unmatched"
     ]
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/react-dom": "^19.3.0",
