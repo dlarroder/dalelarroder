@@ -41,6 +41,7 @@ const posts = defineCollection({
 		const mdx = await compileMDX(context, document, mdxOptions);
 		return {
 			...post,
+			content,
 			slug: document._meta.path,
 			// Formatted at build time so server and client never disagree on the day
 			date: format(parseDay(post.publishedAt), 'MMMM d, yyyy'),
