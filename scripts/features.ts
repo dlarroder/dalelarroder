@@ -386,6 +386,26 @@ export const features: Feature[] = [
 			await shot('ready');
 
 			await board.click();
+			const positions = await board.evaluate(
+				(button) =>
+					new Promise<number>((resolve) => {
+						const seen = new Set<number>();
+						const start = performance.now();
+						const sample = () => {
+							const cell = button.querySelector('[data-head]');
+							if (cell) seen.add(cell.getBoundingClientRect().x);
+							if (performance.now() - start < 600)
+								requestAnimationFrame(sample);
+							else resolve(seen.size);
+						};
+						sample();
+					}),
+			);
+			check(
+				'the snake glides between squares',
+				positions > 15,
+				`${positions} positions in 600ms`,
+			);
 			const ate = await page
 				.waitForFunction(
 					() => document.querySelector('[data-score]')?.textContent === '1',
