@@ -56,7 +56,13 @@ async function checkLandedOn(page: Page, id: string, check: Run['check']) {
 }
 
 const POST = '/thoughts/react-under-the-hood';
-const PIECES = ['gliding tooltip', 'calendar'];
+const PIECES = ['snakegame', 'gliding tooltip', 'calendar'];
+
+function piece(page: Page, name: string) {
+	return page.locator('main section').filter({
+		has: page.getByRole('heading', { name, exact: true }),
+	});
+}
 
 export const features: Feature[] = [
 	{
@@ -333,6 +339,141 @@ export const features: Feature[] = [
 			}
 			await page.waitForTimeout(400);
 			await shot('calendar');
+		},
+	},
+	{
+		name: 'play-snake',
+		path: '/play',
+		files: ['app/play/snake/snake-game.tsx', 'app/play/snake/game.ts'],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			page.setDefaultTimeout(5_000);
+			const snakegame = piece(page, 'snakegame');
+			const board = snakegame.getByRole('button');
+			const score = snakegame.locator('[data-score]');
+			const drawing = () => board.locator('svg').innerHTML();
+			const head = async () => {
+				const cell = board.locator('[data-head]');
+				return {
+					x: Number(await cell.getAttribute('x')),
+					y: Number(await cell.getAttribute('y')),
+				};
+			};
+			const waitForLabel = (label: string) =>
+				board
+					.getByText(label, { exact: true })
+					.waitFor()
+					.then(
+						() => true,
+						() => false,
+					);
+			const scrollY = () => page.evaluate(() => window.scrollY);
+
+			const before = await drawing();
+			await page.waitForTimeout(700);
+			check(
+				'nothing moves before start',
+				(await waitForLabel('start')) && (await drawing()) === before,
+			);
+			await shot('ready');
+
+			await board.click();
+			const ate = await page
+				.waitForFunction(
+					() => document.querySelector('[data-score]')?.textContent === '1',
+				)
+				.then(
+					() => true,
+					() => false,
+				);
+			check('the first food is straight ahead', ate, await score.innerText());
+			await shot('playing');
+
+			if (viewport === 'phone') {
+				const box = await board.boundingBox();
+				if (!box) throw new Error('no board');
+				const x = box.x + box.width / 2;
+				const y = box.y + 20;
+				const from = { head: await head(), scrollY: await scrollY() };
+				const touch = await page.context().newCDPSession(page);
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [{ x, y }],
+				});
+				for (const distance of [15, 30, 45, 60]) {
+					await touch.send('Input.dispatchTouchEvent', {
+						type: 'touchMove',
+						touchPoints: [{ x, y: y + distance }],
+					});
+				}
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchEnd',
+					touchPoints: [],
+				});
+				await page.waitForTimeout(350);
+				const now = await head();
+				check(
+					'swiping down turns the snake down',
+					now.y > from.head.y,
+					`y ${from.head.y} → ${now.y}`,
+				);
+				check(
+					'swiping while playing leaves the page still',
+					(await scrollY()) === from.scrollY,
+				);
+				return;
+			}
+
+			await page.evaluate(() => window.scrollTo(0, 100));
+			for (let press = 0; press < 40; press++) {
+				await page.keyboard.press('ArrowDown');
+				await page.waitForTimeout(50);
+			}
+			check('hitting the wall ends the game', await waitForLabel('again'));
+			check(
+				'arrow keys never scroll the page, even after a crash',
+				(await scrollY()) === 100,
+				`scrollY = ${await scrollY()}`,
+			);
+			await shot('crashed');
+
+			await page.keyboard.press('Enter');
+			await page.waitForTimeout(150);
+			check(
+				'Enter starts again from zero',
+				(await score.innerText()) === '0' && !(await board.innerText()),
+			);
+
+			await page.keyboard.press('Escape');
+			const paused = (await waitForLabel('resume')) && (await drawing());
+			await page.waitForTimeout(300);
+			check('Escape pauses', paused === (await drawing()));
+
+			await page.keyboard.press('Enter');
+			await page.locator('footer a').first().focus({ timeout: 1_000 });
+			check('losing focus pauses', await waitForLabel('resume'));
+
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await board.click();
+			await page.evaluate(() =>
+				window.scrollTo(0, document.documentElement.scrollHeight),
+			);
+			check('scrolling away pauses', await waitForLabel('resume'));
+
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await board.click();
+			const box = await board.boundingBox();
+			if (!box) throw new Error('no board');
+			await page.mouse.move(box.x + 40, box.y + 40);
+			await page.mouse.down();
+			await page.mouse.move(box.x + 40, box.y + 80, { steps: 4 });
+			const crashed = await waitForLabel('again');
+			await page.mouse.up();
+			await page.waitForTimeout(200);
+			check(
+				'letting go after a drag into the wall does not start again',
+				crashed && (await waitForLabel('again')),
+			);
 		},
 	},
 ];
