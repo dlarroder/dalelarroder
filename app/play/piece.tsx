@@ -1,4 +1,3 @@
-import classNames from 'classnames';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -7,29 +6,14 @@ interface Props {
 	date: string;
 	note: string;
 	link: { label: string; href: string };
-	// No side padding, for a piece that scrolls sideways
-	flush?: boolean;
 	children: ReactNode;
 }
 
-export default function Piece({
-	name,
-	date,
-	note,
-	link,
-	flush,
-	children,
-}: Props) {
+export default function Piece({ name, date, note, link, children }: Props) {
 	return (
 		<section className='mt-18 sm:mt-22'>
-			<div
-				className={classNames(
-					// The site's own empty shade disappears against the tint
-					'rounded-[10px] bg-tint py-7 [--contribution-0:#e4e6e9] sm:py-10 dark:[--contribution-0:#2e3134]',
-					!flush &&
-						'flex min-h-45 items-center justify-center px-4 sm:min-h-60 sm:px-10',
-				)}
-			>
+			{/* The site's own empty shade disappears against the tint */}
+			<div className='flex min-h-45 items-center justify-center rounded-[10px] bg-tint px-4 py-7 [--contribution-0:#e4e6e9] sm:min-h-60 sm:px-10 sm:py-10 dark:[--contribution-0:#2e3134]'>
 				{children}
 			</div>
 			<div className='mt-4 flex justify-between gap-6'>

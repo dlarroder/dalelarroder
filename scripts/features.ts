@@ -56,7 +56,7 @@ async function checkLandedOn(page: Page, id: string, check: Run['check']) {
 }
 
 const POST = '/thoughts/react-under-the-hood';
-const PIECES = ['snakegame', 'gliding tooltip', 'calendar'];
+const PIECES = ['snakegame', 'gliding tooltip'];
 
 function piece(page: Page, name: string) {
 	return page.locator('main section').filter({
@@ -278,10 +278,9 @@ export const features: Feature[] = [
 			'app/play/page.tsx',
 			'app/play/piece.tsx',
 			'app/thoughts/tooltip-demo.tsx',
-			'app/components/github-contributions/calendar.tsx',
 		],
 		viewports: ['desktop', 'phone'],
-		async run({ page, viewport, check, shot }) {
+		async run({ page, check, shot }) {
 			page.setDefaultTimeout(5_000);
 			const heading = await page.locator('h1').innerText();
 			check(
@@ -316,29 +315,6 @@ export const features: Feature[] = [
 			await tooltip.waitFor();
 			await page.waitForTimeout(400);
 			await shot('tooltip');
-
-			const last = page.locator('button[data-date="2025-12-31"]');
-			await last.focus();
-			await page.keyboard.press('ArrowLeft');
-			const focused = await page.evaluate(
-				() => (document.activeElement as HTMLElement | null)?.dataset.date,
-			);
-			check(
-				'ArrowLeft moves back a week',
-				focused === '2025-12-24',
-				focused ?? 'nothing focused',
-			);
-			if (viewport === 'desktop') {
-				const hidden = await last.evaluate((day) => {
-					const scroller = day.closest('.overflow-x-auto');
-					return scroller
-						? scroller.scrollWidth - scroller.clientWidth
-						: Number.NaN;
-				});
-				check('a whole year fits', hidden === 0, `${hidden}px hidden`);
-			}
-			await page.waitForTimeout(400);
-			await shot('calendar');
 		},
 	},
 	{
