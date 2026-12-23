@@ -56,7 +56,7 @@ async function checkLandedOn(page: Page, id: string, check: Run['check']) {
 }
 
 const POST = '/thoughts/react-under-the-hood';
-const PIECES = ['snakegame', 'gliding tooltip', 'calendar'];
+const PIECES = ['snakegame', 'keyboard', 'gliding tooltip', 'calendar'];
 
 function piece(page: Page, name: string) {
 	return page.locator('main section').filter({
@@ -474,6 +474,95 @@ export const features: Feature[] = [
 				'letting go after a drag into the wall does not start again',
 				crashed && (await waitForLabel('again')),
 			);
+		},
+	},
+	{
+		name: 'play-keyboard',
+		path: '/play',
+		files: ['app/play/keyboard/keyboard.tsx', 'app/play/keyboard/keys.ts'],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			page.setDefaultTimeout(5_000);
+			const board = piece(page, 'keyboard').getByRole('button');
+			const down = () =>
+				board
+					.locator('[data-down]')
+					.evaluateAll((keys) =>
+						keys.map((key) => (key as HTMLElement).dataset.code).join(),
+					);
+			const isFocused = () =>
+				board.evaluate((button) => button === document.activeElement);
+			await board.scrollIntoViewIfNeeded();
+
+			if (viewport === 'phone') {
+				const box = await board.locator('[data-code="KeyG"]').boundingBox();
+				if (!box) throw new Error('no G key');
+				const touch = await page.context().newCDPSession(page);
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [
+						{ x: box.x + box.width / 2, y: box.y + box.height / 2 },
+					],
+				});
+				await page.waitForTimeout(150);
+				const held = await down();
+				check('touching a key puts it down', held === 'KeyG', held);
+				await shot('touched');
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchEnd',
+					touchPoints: [],
+				});
+				await page.waitForTimeout(100);
+				check('lifting releases it', (await down()) === '', await down());
+				return;
+			}
+
+			await board.click();
+			const scrollY = await page.evaluate(() => window.scrollY);
+			await page.keyboard.down('KeyD');
+			await page.keyboard.down('Space');
+			await page.waitForTimeout(150);
+			const held = await down();
+			check('held keys are down', held === 'KeyD,Space', held);
+			check(
+				'Space does not scroll the page',
+				(await page.evaluate(() => window.scrollY)) === scrollY,
+			);
+			await shot('held');
+			await page.keyboard.up('KeyD');
+			await page.keyboard.up('Space');
+			check('released keys come up', (await down()) === '', await down());
+
+			await page.keyboard.down('KeyD');
+			await board.evaluate((button) => button.blur());
+			check('leaving releases every key', (await down()) === '', await down());
+			await page.keyboard.up('KeyD');
+
+			await board.click();
+			await page.evaluate(() => {
+				window.addEventListener('keydown', (event) => {
+					document.body.dataset.prevented = String(event.defaultPrevented);
+				});
+			});
+			await page.keyboard.down('Meta');
+			await page.keyboard.down('KeyC');
+			const prevented = await page.evaluate(
+				() => document.body.dataset.prevented,
+			);
+			check('Cmd shortcuts still work', prevented === 'false', prevented);
+			await page.keyboard.up('Meta');
+			check(
+				'letting go of Cmd releases every key',
+				(await down()) === '',
+				await down(),
+			);
+			await page.keyboard.up('KeyC');
+
+			await page.keyboard.press('Tab');
+			check('Tab moves on', !(await isFocused()));
+			await board.click();
+			await page.keyboard.press('Escape');
+			check('Escape leaves', !(await isFocused()));
 		},
 	},
 ];
