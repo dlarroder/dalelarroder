@@ -56,6 +56,13 @@ async function checkLandedOn(page: Page, id: string, check: Run['check']) {
 }
 
 const POST = '/thoughts/react-under-the-hood';
+const PIECES = ['snakegame', 'gliding tooltip', 'calendar'];
+
+function piece(page: Page, name: string) {
+	return page.locator('main section').filter({
+		has: page.getByRole('heading', { name, exact: true }),
+	});
+}
 
 export const features: Feature[] = [
 	{
@@ -262,6 +269,294 @@ export const features: Feature[] = [
 				(await link.getAttribute('aria-current')) === 'location',
 			);
 			await shot('landed');
+		},
+	},
+	{
+		name: 'play-page',
+		path: '/play',
+		files: [
+			'app/play/page.tsx',
+			'app/play/piece.tsx',
+			'app/thoughts/tooltip-demo.tsx',
+			'app/components/github-contributions/calendar.tsx',
+		],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			page.setDefaultTimeout(5_000);
+			const heading = await page.locator('h1').innerText();
+			check(
+				'heading',
+				heading === 'play. small things to poke at.',
+				`"${heading}"`,
+			);
+			const names = await page.locator('main section h2').allInnerTexts();
+			check(
+				'pieces are in order',
+				names.join() === PIECES.join(),
+				names.join(', '),
+			);
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth,
+			);
+			check('page fits the screen', overflow <= 0, `${overflow}px over`);
+			const linkTops = await page
+				.locator('footer nav a')
+				.evaluateAll((links) =>
+					links.map((link) => link.getBoundingClientRect().top),
+				);
+			check(
+				'five footer links on one line',
+				linkTops.length === 5 && new Set(linkTops).size === 1,
+				linkTops.join(', '),
+			);
+			await shot('top');
+
+			await page.getByRole('button', { name: 'tue, 12 commits' }).focus();
+			const tooltip = page.getByText('12 commits', { exact: true });
+			await tooltip.waitFor();
+			await page.waitForTimeout(400);
+			await shot('tooltip');
+
+			const last = page.locator('button[data-date="2025-12-31"]');
+			await last.focus();
+			await page.keyboard.press('ArrowLeft');
+			const focused = await page.evaluate(
+				() => (document.activeElement as HTMLElement | null)?.dataset.date,
+			);
+			check(
+				'ArrowLeft moves back a week',
+				focused === '2025-12-24',
+				focused ?? 'nothing focused',
+			);
+			if (viewport === 'desktop') {
+				const hidden = await last.evaluate((day) => {
+					const scroller = day.closest('.overflow-x-auto');
+					return scroller
+						? scroller.scrollWidth - scroller.clientWidth
+						: Number.NaN;
+				});
+				check('a whole year fits', hidden === 0, `${hidden}px hidden`);
+			}
+			await page.waitForTimeout(400);
+			await shot('calendar');
+		},
+	},
+	{
+		name: 'play-snake',
+		path: '/play',
+		files: [
+			'app/play/snake/snake-game.tsx',
+			'app/play/snake/game.ts',
+			'app/play/toy-button.tsx',
+		],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			page.setDefaultTimeout(5_000);
+			const snakegame = piece(page, 'snakegame');
+			const board = snakegame.getByRole('button');
+			const score = snakegame.locator('[data-score]');
+			const drawing = () => board.locator('svg').innerHTML();
+			const head = async () => {
+				const cell = board.locator('[data-head]');
+				return {
+					x: Number(await cell.getAttribute('x')),
+					y: Number(await cell.getAttribute('y')),
+				};
+			};
+			const waitForLabel = (label: string) =>
+				board
+					.getByText(label, { exact: true })
+					.waitFor()
+					.then(
+						() => true,
+						() => false,
+					);
+			const labelIs = async (label: string) => {
+				await page.waitForTimeout(50);
+				return (await board.innerText()) === label;
+			};
+			const scrollY = () => page.evaluate(() => window.scrollY);
+
+			const before = await drawing();
+			await page.waitForTimeout(700);
+			check(
+				'nothing moves before start',
+				(await waitForLabel('start')) && (await drawing()) === before,
+			);
+			await shot('ready');
+
+			await board.click();
+			const steps = await board.evaluate(
+				(button) =>
+					new Promise<number>((resolve) => {
+						const seen = new Set<string | null | undefined>();
+						const start = performance.now();
+						const sample = () => {
+							seen.add(button.querySelector('[data-head]')?.getAttribute('x'));
+							if (performance.now() - start < 600)
+								requestAnimationFrame(sample);
+							else resolve(seen.size - 1);
+						};
+						sample();
+					}),
+			);
+			check(
+				'steps are quick enough not to look choppy',
+				steps >= 7,
+				`${steps} steps in 600ms`,
+			);
+			const ate = await page
+				.waitForFunction(
+					() => document.querySelector('[data-score]')?.textContent === '1',
+				)
+				.then(
+					() => true,
+					() => false,
+				);
+			check('the first food is straight ahead', ate, await score.innerText());
+			await shot('playing');
+
+			if (viewport === 'phone') {
+				const box = await board.boundingBox();
+				if (!box) throw new Error('no board');
+				const x = box.x + box.width / 2;
+				const y = box.y + 20;
+				const from = { head: await head(), scrollY: await scrollY() };
+				const touch = await page.context().newCDPSession(page);
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [{ x, y }],
+				});
+				for (const distance of [15, 30, 45, 60]) {
+					await touch.send('Input.dispatchTouchEvent', {
+						type: 'touchMove',
+						touchPoints: [{ x, y: y + distance }],
+					});
+				}
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchEnd',
+					touchPoints: [],
+				});
+				await page.waitForTimeout(250);
+				const now = await head();
+				check(
+					'swiping down turns the snake down',
+					now.y > from.head.y,
+					`y ${from.head.y} → ${now.y}`,
+				);
+				check(
+					'swiping while playing leaves the page still',
+					(await scrollY()) === from.scrollY,
+				);
+
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [{ x: x - 80, y, id: 0 }],
+				});
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [
+						{ x: x - 80, y, id: 0 },
+						{ x: x + 80, y, id: 1 },
+					],
+				});
+				const twoFingers = await head();
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchMove',
+					touchPoints: [
+						{ x: x - 77, y, id: 0 },
+						{ x: x + 80, y, id: 1 },
+					],
+				});
+				await page.waitForTimeout(250);
+				check(
+					'a second finger does not turn the snake',
+					(await head()).x === twoFingers.x,
+				);
+				return;
+			}
+
+			await page.evaluate(() => window.scrollTo(0, 100));
+			const headBefore = await head();
+			await page.keyboard.press('ArrowDown');
+			await page.waitForTimeout(250);
+			const headAfter = await head();
+			check(
+				'ArrowDown turns the snake down',
+				headAfter.y > headBefore.y,
+				`y ${headBefore.y} → ${headAfter.y}`,
+			);
+			while (!(await board.innerText())) {
+				await page.keyboard.press('ArrowDown');
+				await page.waitForTimeout(50);
+			}
+			for (let press = 0; press < 4; press++) {
+				await page.keyboard.press('ArrowDown');
+			}
+			check('hitting the wall ends the game', await waitForLabel('again'));
+			check(
+				'arrow keys pressed through a crash leave the page still',
+				(await scrollY()) === 100,
+				`scrollY = ${await scrollY()}`,
+			);
+			await shot('crashed');
+			await page.waitForTimeout(1_000);
+			await page.keyboard.press('ArrowDown');
+			await page.waitForTimeout(300);
+			check(
+				'arrow keys scroll again once the game is over',
+				(await scrollY()) > 100,
+				`scrollY = ${await scrollY()}`,
+			);
+
+			await page.keyboard.press('Enter');
+			await page.waitForTimeout(150);
+			check(
+				'Enter starts again from zero',
+				(await score.innerText()) === '0' && !(await board.innerText()),
+			);
+
+			const newHead = await head();
+			await page.keyboard.press('w');
+			await page.waitForTimeout(250);
+			check('W turns the snake up', (await head()).y < newHead.y);
+
+			await page.keyboard.press('Escape');
+			const paused = (await waitForLabel('resume')) && (await drawing());
+			await page.waitForTimeout(300);
+			check('Escape pauses', paused === (await drawing()));
+
+			await page.keyboard.press('Enter');
+			await board.evaluate((button) => button.blur());
+			check('losing focus pauses', await labelIs('resume'));
+
+			await board.focus();
+			await page.keyboard.press('Enter');
+			// Safari sends only this when you switch windows
+			await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+			check('switching windows pauses', await labelIs('resume'));
+
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await board.click();
+			await page.evaluate(() =>
+				window.scrollTo(0, document.documentElement.scrollHeight),
+			);
+			check('scrolling away pauses', await waitForLabel('resume'));
+
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await board.click();
+			const box = await board.boundingBox();
+			if (!box) throw new Error('no board');
+			await page.mouse.move(box.x + 40, box.y + 40);
+			await page.mouse.down();
+			await page.mouse.move(box.x + 50, box.y + 40);
+			const crashed = await waitForLabel('again');
+			await page.mouse.move(box.x + 40, box.y + 110, { steps: 4 });
+			await page.mouse.up();
+			check(
+				'letting go after a crash does not start again',
+				crashed && (await labelIs('again')),
+			);
 		},
 	},
 ];

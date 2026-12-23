@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ThemeSwitch from './theme-switch/theme-switch';
 
-const pages = ['projects', 'thoughts', 'uses', 'stats'] as const;
+const pages = ['projects', 'thoughts', 'play', 'uses', 'stats'] as const;
 
 export type PageName = (typeof pages)[number];
 
@@ -19,10 +19,10 @@ interface Props {
 
 export default function SiteFooter({ variant, current }: Props) {
 	return (
-		<footer className='mt-22 flex items-center justify-between gap-6 text-soft sm:mt-32'>
+		<footer className='mt-22 flex items-center justify-between gap-3 text-soft sm:gap-6 sm:mt-32'>
 			<nav
 				aria-label={variant === 'pages' ? 'Pages' : 'Social links'}
-				className='flex flex-wrap gap-x-6'
+				className='flex flex-wrap gap-x-3 sm:gap-x-6'
 			>
 				{variant === 'pages'
 					? pages.map((page) => (
