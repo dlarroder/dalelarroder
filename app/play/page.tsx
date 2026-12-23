@@ -2,7 +2,6 @@ import Calendar from '../components/github-contributions/calendar';
 import { fixtureContributions } from '../components/github-contributions/fixture-contributions';
 import PageShell from '../components/layouts/page-shell';
 import TooltipDemo from '../thoughts/tooltip-demo';
-import Keyboard from './keyboard/keyboard';
 import Piece from './piece';
 import SnakeGame from './snake/snake-game';
 
@@ -29,14 +28,6 @@ export default function PlayPage() {
 				}}
 			>
 				<SnakeGame />
-			</Piece>
-			<Piece
-				name='keyboard'
-				date='dec 2026'
-				note='click it and type, or just tap. more boards in'
-				link={{ label: 'uses', href: '/uses' }}
-			>
-				<Keyboard />
 			</Piece>
 			<Piece
 				name='gliding tooltip'
