@@ -1,14 +1,9 @@
-import Calendar from '../components/github-contributions/calendar';
-import { fixtureContributions } from '../components/github-contributions/fixture-contributions';
 import PageShell from '../components/layouts/page-shell';
 import TooltipDemo from '../thoughts/tooltip-demo';
 import Piece from './piece';
 import SnakeGame from './snake/snake-game';
 
 const intro = 'small things to poke at.';
-
-// A date after the year ends gives the whole year, the same on every build
-const madeUpYear = fixtureContributions(2025, new Date(Date.UTC(2026, 0, 1)));
 
 export const metadata = {
 	title: 'Play',
@@ -39,15 +34,6 @@ export default function PlayPage() {
 				}}
 			>
 				<TooltipDemo glide framed={false} />
-			</Piece>
-			<Piece
-				name='calendar'
-				date='dec 2026'
-				note='a made-up year, for your arrow keys.'
-				link={{ label: 'the real one', href: '/stats' }}
-				flush
-			>
-				<Calendar contributions={madeUpYear} compact />
 			</Piece>
 		</PageShell>
 	);

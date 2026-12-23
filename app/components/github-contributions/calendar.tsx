@@ -1,6 +1,5 @@
 'use client';
 
-import classNames from 'classnames';
 import { AnimatePresence } from 'motion/react';
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import ActivityTooltip, { describeDay } from './activity-tooltip';
@@ -31,18 +30,11 @@ function placeOver(cell: HTMLElement): HoveredDay {
 interface WeeksProps {
 	contributions: ContributionCalendar;
 	activeIndex: number;
-	compact: boolean;
 	onShow: (day: HoveredDay) => void;
 	onFocusDay: (index: number) => void;
 }
 
-function Weeks({
-	contributions,
-	activeIndex,
-	compact,
-	onShow,
-	onFocusDay,
-}: WeeksProps) {
+function Weeks({ contributions, activeIndex, onShow, onFocusDay }: WeeksProps) {
 	const { weeks, colors } = contributions;
 	// Days are numbered in date order, so a week is always 7 apart
 	let index = 0;
@@ -73,10 +65,7 @@ function Weeks({
 							onFocusDay(dayIndex);
 							onShow(placeOver(event.currentTarget));
 						}}
-						className={classNames(
-							'block cursor-default rounded-[2px] focus-visible:outline-offset-1',
-							compact ? 'size-[9px]' : 'size-2.5',
-						)}
+						className='block size-2.5 cursor-default rounded-[2px] focus-visible:outline-offset-1'
 						style={{ backgroundColor: `var(--contribution-${level})` }}
 					/>
 				);
@@ -94,11 +83,9 @@ const STEPS: Record<string, number> = {
 
 interface Props {
 	contributions: ContributionCalendar;
-	// Smaller, without month names, and padded to scroll edge to edge in a frame
-	compact?: boolean;
 }
 
-export default function Calendar({ contributions, compact = false }: Props) {
+export default function Calendar({ contributions }: Props) {
 	const [hovered, setHovered] = useState<HoveredDay | null>(null);
 	const totalDays = contributions.weeks.reduce(
 		(total, week) => total + week.contributionDays.length,
@@ -148,27 +135,25 @@ export default function Calendar({ contributions, compact = false }: Props) {
 				onScroll={followScroll}
 				className='overflow-x-auto [scrollbar-width:none]'
 			>
-				<div className={classNames('w-max', compact && 'mx-auto px-4 sm:px-7')}>
-					{!compact && (
-						<ul
-							aria-hidden
-							className='flex w-0 min-w-full gap-[3px] overflow-hidden text-sm text-soft'
-						>
-							{contributions.months.map(({ firstDay, name, totalWeeks }) => (
-								<li
-									key={firstDay}
-									className={`shrink-0 ${totalWeeks < MIN_LABEL_WEEKS ? 'invisible' : ''}`}
-									style={{ width: totalWeeks * (CELL + GAP) - GAP }}
-								>
-									{name.toLowerCase()}
-								</li>
-							))}
-						</ul>
-					)}
+				<div className='w-max'>
+					<ul
+						aria-hidden
+						className='flex w-0 min-w-full gap-[3px] overflow-hidden text-sm text-soft'
+					>
+						{contributions.months.map(({ firstDay, name, totalWeeks }) => (
+							<li
+								key={firstDay}
+								className={`shrink-0 ${totalWeeks < MIN_LABEL_WEEKS ? 'invisible' : ''}`}
+								style={{ width: totalWeeks * (CELL + GAP) - GAP }}
+							>
+								{name.toLowerCase()}
+							</li>
+						))}
+					</ul>
 					<fieldset
 						ref={daysRef}
 						aria-label={`Contribution calendar, ${contributions.totalContributions} in total. Use the arrow keys to move between days.`}
-						className={classNames('flex gap-[3px]', !compact && 'mt-2')}
+						className='mt-2 flex gap-[3px]'
 						onKeyDown={moveFocus}
 						onMouseLeave={() => setHovered(null)}
 						onBlur={(event) => {
@@ -181,7 +166,6 @@ export default function Calendar({ contributions, compact = false }: Props) {
 						<Weeks
 							contributions={contributions}
 							activeIndex={activeIndex}
-							compact={compact}
 							onShow={setHovered}
 							onFocusDay={setActiveIndex}
 						/>
