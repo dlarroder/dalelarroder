@@ -56,6 +56,7 @@ async function checkLandedOn(page: Page, id: string, check: Run['check']) {
 }
 
 const POST = '/thoughts/react-under-the-hood';
+const PIECES = ['gliding tooltip', 'calendar'];
 
 export const features: Feature[] = [
 	{
@@ -262,6 +263,76 @@ export const features: Feature[] = [
 				(await link.getAttribute('aria-current')) === 'location',
 			);
 			await shot('landed');
+		},
+	},
+	{
+		name: 'play-page',
+		path: '/play',
+		files: [
+			'app/play/page.tsx',
+			'app/play/piece.tsx',
+			'app/thoughts/tooltip-demo.tsx',
+			'app/components/github-contributions/calendar.tsx',
+		],
+		viewports: ['desktop', 'phone'],
+		async run({ page, viewport, check, shot }) {
+			page.setDefaultTimeout(5_000);
+			const heading = await page.locator('h1').innerText();
+			check(
+				'heading',
+				heading === 'play. small things to poke at.',
+				`"${heading}"`,
+			);
+			const names = await page.locator('main section h2').allInnerTexts();
+			check(
+				'pieces are in order',
+				names.join() === PIECES.join(),
+				names.join(', '),
+			);
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth,
+			);
+			check('page fits the screen', overflow <= 0, `${overflow}px over`);
+			const linkTops = await page
+				.locator('footer nav a')
+				.evaluateAll((links) =>
+					links.map((link) => link.getBoundingClientRect().top),
+				);
+			check(
+				'five footer links on one line',
+				linkTops.length === 5 && new Set(linkTops).size === 1,
+				linkTops.join(', '),
+			);
+			await shot('top');
+
+			await page.getByRole('button', { name: 'tue, 12 commits' }).focus();
+			const tooltip = page.getByText('12 commits', { exact: true });
+			await tooltip.waitFor();
+			await page.waitForTimeout(400);
+			await shot('tooltip');
+
+			const last = page.locator('button[data-date="2025-12-31"]');
+			await last.focus();
+			await page.keyboard.press('ArrowLeft');
+			const focused = await page.evaluate(
+				() => (document.activeElement as HTMLElement | null)?.dataset.date,
+			);
+			check(
+				'ArrowLeft moves back a week',
+				focused === '2025-12-24',
+				focused ?? 'nothing focused',
+			);
+			if (viewport === 'desktop') {
+				const hidden = await last.evaluate((day) => {
+					const scroller = day.closest('.overflow-x-auto');
+					return scroller
+						? scroller.scrollWidth - scroller.clientWidth
+						: Number.NaN;
+				});
+				check('a whole year fits', hidden === 0, `${hidden}px hidden`);
+			}
+			await page.waitForTimeout(400);
+			await shot('calendar');
 		},
 	},
 ];

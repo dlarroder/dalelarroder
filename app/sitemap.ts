@@ -8,10 +8,12 @@ export default async function sitemap() {
 		lastModified: post.publishedAt,
 	}));
 
-	const routes = ['', 'thoughts', 'projects', 'stats', 'uses'].map((route) => ({
-		url: route === '' ? `${baseUrl}/` : `${baseUrl}/${route}`,
-		lastModified: new Date().toISOString().split('T')[0],
-	}));
+	const routes = ['', 'thoughts', 'projects', 'play', 'stats', 'uses'].map(
+		(route) => ({
+			url: route === '' ? `${baseUrl}/` : `${baseUrl}/${route}`,
+			lastModified: new Date().toISOString().split('T')[0],
+		}),
+	);
 
 	return [...routes, ...blogs];
 }

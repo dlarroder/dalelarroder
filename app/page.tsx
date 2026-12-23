@@ -70,6 +70,7 @@ export default function Home() {
 					<Entry href='/thoughts' title='all thoughts' />
 				</Column>
 				<Column title='more'>
+					<Entry href='/play' title='play' note='small things to poke at.' />
 					<Entry
 						href='/uses'
 						title='uses'
