@@ -512,12 +512,21 @@ export const features: Feature[] = [
 			await page.evaluate(() => window.dispatchEvent(new Event('blur')));
 			check('switching windows pauses', await labelIs('resume'));
 
+			const size = page.viewportSize();
+			if (!size) throw new Error('no viewport');
+			// The page is too short to scroll the board out of a tall window
+			await page.setViewportSize({ width: size.width, height: 500 });
 			await page.evaluate(() => window.scrollTo(0, 0));
 			await board.click();
 			await page.evaluate(() =>
 				window.scrollTo(0, document.documentElement.scrollHeight),
 			);
 			check('scrolling away pauses', await waitForLabel('resume'));
+			const offScreen = await board.evaluate(
+				(button) => button.getBoundingClientRect().bottom <= 0,
+			);
+			check('the board can scroll out of view', offScreen);
+			await page.setViewportSize(size);
 
 			await page.evaluate(() => window.scrollTo(0, 0));
 			await board.click();
