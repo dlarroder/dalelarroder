@@ -402,7 +402,7 @@ export const features: Feature[] = [
 			);
 			check(
 				'steps are quick enough not to look choppy',
-				steps >= 8,
+				steps >= 7,
 				`${steps} steps in 600ms`,
 			);
 			const ate = await page

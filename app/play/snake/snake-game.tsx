@@ -21,7 +21,7 @@ import {
 	turn,
 } from './game';
 
-const TICK = 65;
+const TICK = 72;
 const SWIPE = 18;
 const KEY_GRACE = 600;
 
