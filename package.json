@@ -2,6 +2,9 @@
   "name": "dalelarroder.com",
   "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,7 +23,7 @@
     "@content-collections/mdx": "^0.2.2",
     "@content-collections/next": "^0.2.13",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "^2.1.1",
