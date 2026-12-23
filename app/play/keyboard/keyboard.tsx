@@ -7,9 +7,11 @@ import {
 	useEffect,
 	useState,
 } from 'react';
+import ToyButton from '../toy-button';
 import { type Key, rows } from './keys';
 
 const NONE: ReadonlySet<string> = new Set();
+const CODES = new Set(rows.flat().map((key) => key.code));
 
 function Keycap({ code, label, width, down }: Key & { down: boolean }) {
 	return (
@@ -58,7 +60,9 @@ export default function Keyboard() {
 		}
 		if (!event.repeat) press(event.code);
 		const isShortcut = event.metaKey || event.ctrlKey || event.altKey;
-		if (event.code !== 'Tab' && !isShortcut) event.preventDefault();
+		if (CODES.has(event.code) && event.code !== 'Tab' && !isShortcut) {
+			event.preventDefault();
+		}
 	}
 
 	function handleKeyUp(event: KeyboardEvent) {
@@ -71,23 +75,20 @@ export default function Keyboard() {
 		});
 	}
 
-	function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
-		// Safari doesn't focus a clicked button, and the board needs its keys
-		event.currentTarget.focus({ preventScroll: true });
+	function handlePointerDown(event: PointerEvent) {
 		if (!(event.target instanceof Element)) return;
 		const code = event.target.closest<HTMLElement>('[data-code]')?.dataset.code;
 		if (code) press(code);
 	}
 
 	return (
-		<button
-			type='button'
+		<ToyButton
 			aria-label='keyboard. type to press the keys, escape to leave.'
 			className='@container block w-full max-w-[608px] cursor-default touch-manipulation select-none [--key-edge:#cdd0d4] [--key:var(--bg)] dark:[--key-edge:#111213] dark:[--key:#34373b]'
 			onKeyDown={handleKeyDown}
 			onKeyUp={handleKeyUp}
 			onPointerDown={handlePointerDown}
-			onBlur={releaseAll}
+			onLeave={releaseAll}
 		>
 			{rows.map((row) => (
 				<span key={row[0].code} aria-hidden className='flex'>
@@ -96,6 +97,6 @@ export default function Keyboard() {
 					))}
 				</span>
 			))}
-		</button>
+		</ToyButton>
 	);
 }

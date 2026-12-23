@@ -9,6 +9,7 @@ import {
 	useReducer,
 	useRef,
 } from 'react';
+import ToyButton from '../toy-button';
 import {
 	COLS,
 	type Direction,
@@ -22,6 +23,7 @@ import {
 
 const TICK = 110;
 const SWIPE = 18;
+const KEY_GRACE = 600;
 
 const KEYS: Record<string, Direction> = {
 	arrowup: 'up',
@@ -78,8 +80,9 @@ export default function SnakeGame() {
 	const { game, running } = state;
 	const label = labelFor(state);
 	const boardRef = useRef<HTMLButtonElement>(null);
-	const swipeFrom = useRef<{ x: number; y: number } | null>(null);
-	const swiped = useRef(false);
+	const swipeFrom = useRef<{ id: number; x: number; y: number } | null>(null);
+	const pressedWhileRunning = useRef(false);
+	const stoppedAt = useRef(Number.NEGATIVE_INFINITY);
 
 	useEffect(() => {
 		if (!running) return;
@@ -87,7 +90,10 @@ export default function SnakeGame() {
 			() => dispatch({ type: 'step', roll: Math.random() }),
 			TICK,
 		);
-		return () => clearInterval(timer);
+		return () => {
+			clearInterval(timer);
+			stoppedAt.current = performance.now();
+		};
 	}, [running]);
 
 	useEffect(() => {
@@ -99,11 +105,9 @@ export default function SnakeGame() {
 		return () => observer.disconnect();
 	}, []);
 
-	function handleClick(event: MouseEvent<HTMLButtonElement>) {
+	function handleClick(event: MouseEvent) {
 		const fromKeyboard = event.detail === 0;
-		if (swiped.current && !fromKeyboard) return;
-		// Safari doesn't focus a clicked button, and the board needs its keys
-		event.currentTarget.focus({ preventScroll: true });
+		if (pressedWhileRunning.current && !fromKeyboard) return;
 		dispatch({ type: 'press' });
 	}
 
@@ -111,21 +115,29 @@ export default function SnakeGame() {
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
 		if (event.key === 'Escape') dispatch({ type: 'pause' });
 		const direction = KEYS[event.key.toLowerCase()];
-		if (!direction) return;
+		// Keys meant for the snake can still arrive just after a crash
+		const inGame = running || performance.now() - stoppedAt.current < KEY_GRACE;
+		if (!direction || !inGame) return;
 		event.preventDefault();
 		dispatch({ type: 'turn', direction });
 	}
 
 	function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
+		if (swipeFrom.current) return;
 		event.currentTarget.setPointerCapture(event.pointerId);
-		swipeFrom.current = { x: event.clientX, y: event.clientY };
-		swiped.current = false;
+		swipeFrom.current = {
+			id: event.pointerId,
+			x: event.clientX,
+			y: event.clientY,
+		};
+		pressedWhileRunning.current = running;
 	}
 
 	function handlePointerMove(event: PointerEvent) {
-		if (!running || !swipeFrom.current) return;
-		const x = event.clientX - swipeFrom.current.x;
-		const y = event.clientY - swipeFrom.current.y;
+		const from = swipeFrom.current;
+		if (!running || from?.id !== event.pointerId) return;
+		const x = event.clientX - from.x;
+		const y = event.clientY - from.y;
 		if (Math.max(Math.abs(x), Math.abs(y)) < SWIPE) return;
 
 		const sideways = Math.abs(x) > Math.abs(y);
@@ -137,19 +149,17 @@ export default function SnakeGame() {
 				? 'down'
 				: 'up';
 		dispatch({ type: 'turn', direction });
-		swipeFrom.current = { x: event.clientX, y: event.clientY };
-		swiped.current = true;
+		swipeFrom.current = { id: from.id, x: event.clientX, y: event.clientY };
 	}
 
-	function endSwipe() {
-		swipeFrom.current = null;
+	function endSwipe(event: PointerEvent) {
+		if (swipeFrom.current?.id === event.pointerId) swipeFrom.current = null;
 	}
 
 	return (
 		<div className='w-full max-w-[560px]'>
-			<button
+			<ToyButton
 				ref={boardRef}
-				type='button'
 				aria-label={`snakegame, ${running ? 'playing' : label}`}
 				className={classNames(
 					'relative block w-full select-none',
@@ -161,7 +171,7 @@ export default function SnakeGame() {
 				onPointerMove={handlePointerMove}
 				onPointerUp={endSwipe}
 				onPointerCancel={endSwipe}
-				onBlur={() => dispatch({ type: 'pause' })}
+				onLeave={() => dispatch({ type: 'pause' })}
 			>
 				<svg
 					aria-hidden
@@ -211,7 +221,7 @@ export default function SnakeGame() {
 						</span>
 					</span>
 				)}
-			</button>
+			</ToyButton>
 			<div className='mt-3 flex justify-between text-sm text-soft tabular-nums'>
 				<span data-score>{score(game)}</span>
 				{running && (

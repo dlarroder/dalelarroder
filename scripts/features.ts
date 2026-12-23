@@ -344,7 +344,11 @@ export const features: Feature[] = [
 	{
 		name: 'play-snake',
 		path: '/play',
-		files: ['app/play/snake/snake-game.tsx', 'app/play/snake/game.ts'],
+		files: [
+			'app/play/snake/snake-game.tsx',
+			'app/play/snake/game.ts',
+			'app/play/toy-button.tsx',
+		],
 		viewports: ['desktop', 'phone'],
 		async run({ page, viewport, check, shot }) {
 			page.setDefaultTimeout(5_000);
@@ -367,6 +371,10 @@ export const features: Feature[] = [
 						() => true,
 						() => false,
 					);
+			const labelIs = async (label: string) => {
+				await page.waitForTimeout(50);
+				return (await board.innerText()) === label;
+			};
 			const scrollY = () => page.evaluate(() => window.scrollY);
 
 			const before = await drawing();
@@ -410,7 +418,7 @@ export const features: Feature[] = [
 					type: 'touchEnd',
 					touchPoints: [],
 				});
-				await page.waitForTimeout(350);
+				await page.waitForTimeout(250);
 				const now = await head();
 				check(
 					'swiping down turns the snake down',
@@ -421,21 +429,66 @@ export const features: Feature[] = [
 					'swiping while playing leaves the page still',
 					(await scrollY()) === from.scrollY,
 				);
+
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [{ x: x - 80, y, id: 0 }],
+				});
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchStart',
+					touchPoints: [
+						{ x: x - 80, y, id: 0 },
+						{ x: x + 80, y, id: 1 },
+					],
+				});
+				const twoFingers = await head();
+				await touch.send('Input.dispatchTouchEvent', {
+					type: 'touchMove',
+					touchPoints: [
+						{ x: x - 77, y, id: 0 },
+						{ x: x + 80, y, id: 1 },
+					],
+				});
+				await page.waitForTimeout(250);
+				check(
+					'a second finger does not turn the snake',
+					(await head()).x === twoFingers.x,
+				);
 				return;
 			}
 
 			await page.evaluate(() => window.scrollTo(0, 100));
-			for (let press = 0; press < 40; press++) {
+			const headBefore = await head();
+			await page.keyboard.press('ArrowDown');
+			await page.waitForTimeout(250);
+			const headAfter = await head();
+			check(
+				'ArrowDown turns the snake down',
+				headAfter.y > headBefore.y,
+				`y ${headBefore.y} → ${headAfter.y}`,
+			);
+			while (!(await board.innerText())) {
 				await page.keyboard.press('ArrowDown');
 				await page.waitForTimeout(50);
 			}
+			for (let press = 0; press < 4; press++) {
+				await page.keyboard.press('ArrowDown');
+			}
 			check('hitting the wall ends the game', await waitForLabel('again'));
 			check(
-				'arrow keys never scroll the page, even after a crash',
+				'arrow keys pressed through a crash leave the page still',
 				(await scrollY()) === 100,
 				`scrollY = ${await scrollY()}`,
 			);
 			await shot('crashed');
+			await page.waitForTimeout(1_000);
+			await page.keyboard.press('ArrowDown');
+			await page.waitForTimeout(300);
+			check(
+				'arrow keys scroll again once the game is over',
+				(await scrollY()) > 100,
+				`scrollY = ${await scrollY()}`,
+			);
 
 			await page.keyboard.press('Enter');
 			await page.waitForTimeout(150);
@@ -444,14 +497,25 @@ export const features: Feature[] = [
 				(await score.innerText()) === '0' && !(await board.innerText()),
 			);
 
+			const newHead = await head();
+			await page.keyboard.press('w');
+			await page.waitForTimeout(250);
+			check('W turns the snake up', (await head()).y < newHead.y);
+
 			await page.keyboard.press('Escape');
 			const paused = (await waitForLabel('resume')) && (await drawing());
 			await page.waitForTimeout(300);
 			check('Escape pauses', paused === (await drawing()));
 
 			await page.keyboard.press('Enter');
-			await page.locator('footer a').first().focus({ timeout: 1_000 });
-			check('losing focus pauses', await waitForLabel('resume'));
+			await board.evaluate((button) => button.blur());
+			check('losing focus pauses', await labelIs('resume'));
+
+			await board.focus();
+			await page.keyboard.press('Enter');
+			// Safari sends only this when you switch windows
+			await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+			check('switching windows pauses', await labelIs('resume'));
 
 			await page.evaluate(() => window.scrollTo(0, 0));
 			await board.click();
@@ -466,20 +530,24 @@ export const features: Feature[] = [
 			if (!box) throw new Error('no board');
 			await page.mouse.move(box.x + 40, box.y + 40);
 			await page.mouse.down();
-			await page.mouse.move(box.x + 40, box.y + 80, { steps: 4 });
+			await page.mouse.move(box.x + 50, box.y + 40);
 			const crashed = await waitForLabel('again');
+			await page.mouse.move(box.x + 40, box.y + 110, { steps: 4 });
 			await page.mouse.up();
-			await page.waitForTimeout(200);
 			check(
-				'letting go after a drag into the wall does not start again',
-				crashed && (await waitForLabel('again')),
+				'letting go after a crash does not start again',
+				crashed && (await labelIs('again')),
 			);
 		},
 	},
 	{
 		name: 'play-keyboard',
 		path: '/play',
-		files: ['app/play/keyboard/keyboard.tsx', 'app/play/keyboard/keys.ts'],
+		files: [
+			'app/play/keyboard/keyboard.tsx',
+			'app/play/keyboard/keys.ts',
+			'app/play/toy-button.tsx',
+		],
 		viewports: ['desktop', 'phone'],
 		async run({ page, viewport, check, shot }) {
 			page.setDefaultTimeout(5_000);
@@ -539,6 +607,29 @@ export const features: Feature[] = [
 			await page.keyboard.up('KeyD');
 
 			await board.click();
+			await page.keyboard.down('KeyD');
+			// Safari sends only this when you switch windows
+			await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+			await page.waitForTimeout(50);
+			check(
+				'switching windows releases every key',
+				(await down()) === '',
+				await down(),
+			);
+			await page.keyboard.up('KeyD');
+
+			const f5 = await board.evaluate((button) =>
+				button.dispatchEvent(
+					new KeyboardEvent('keydown', {
+						code: 'F5',
+						key: 'F5',
+						bubbles: true,
+						cancelable: true,
+					}),
+				),
+			);
+			check('keys that are not on the board still work', f5);
+
 			await page.evaluate(() => {
 				window.addEventListener('keydown', (event) => {
 					document.body.dataset.prevented = String(event.defaultPrevented);

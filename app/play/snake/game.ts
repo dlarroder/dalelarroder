@@ -70,8 +70,8 @@ export function turn(game: Game, direction: Direction): Game {
 	return { ...game, turns: [...game.turns, direction] };
 }
 
-// `roll`, from 0 up to 1, picks where new food goes. It's passed in because
-// Strict Mode runs reducers twice and expects the same answer.
+// `roll`, from 0 up to 1, places new food; Strict Mode runs reducers twice, so
+// the random number has to come from outside
 export function step(game: Game, roll: number): Game {
 	if (game.status !== 'playing') return game;
 
