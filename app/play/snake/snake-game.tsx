@@ -82,18 +82,15 @@ export default function SnakeGame() {
 	const boardRef = useRef<HTMLButtonElement>(null);
 	const swipeFrom = useRef<{ id: number; x: number; y: number } | null>(null);
 	const pressedWhileRunning = useRef(false);
-	const stoppedAt = useRef(Number.NEGATIVE_INFINITY);
+	const lastTick = useRef(Number.NEGATIVE_INFINITY);
 
 	useEffect(() => {
 		if (!running) return;
-		const timer = setInterval(
-			() => dispatch({ type: 'step', roll: Math.random() }),
-			TICK,
-		);
-		return () => {
-			clearInterval(timer);
-			stoppedAt.current = performance.now();
-		};
+		const timer = setInterval(() => {
+			lastTick.current = performance.now();
+			dispatch({ type: 'step', roll: Math.random() });
+		}, TICK);
+		return () => clearInterval(timer);
 	}, [running]);
 
 	useEffect(() => {
@@ -116,7 +113,7 @@ export default function SnakeGame() {
 		if (event.key === 'Escape') dispatch({ type: 'pause' });
 		const direction = KEYS[event.key.toLowerCase()];
 		// Keys meant for the snake can still arrive just after a crash
-		const inGame = running || performance.now() - stoppedAt.current < KEY_GRACE;
+		const inGame = running || performance.now() - lastTick.current < KEY_GRACE;
 		if (!direction || !inGame) return;
 		event.preventDefault();
 		dispatch({ type: 'turn', direction });
