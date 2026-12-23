@@ -21,13 +21,13 @@ function game(changes: Partial<Game>): Game {
 test('a new game has five cells heading for the first food', () => {
 	expect(newGame()).toEqual({
 		snake: [
-			[8, 8],
-			[7, 8],
-			[6, 8],
-			[5, 8],
-			[4, 8],
+			[12, 12],
+			[11, 12],
+			[10, 12],
+			[9, 12],
+			[8, 12],
 		],
-		food: [19, 8],
+		food: [25, 12],
 		direction: 'right',
 		turns: [],
 		status: 'playing',
@@ -37,16 +37,16 @@ test('a new game has five cells heading for the first food', () => {
 
 test('a step moves the head one cell and keeps the length', () => {
 	expect(step(newGame(), 0).snake).toEqual([
-		[9, 8],
-		[8, 8],
-		[7, 8],
-		[6, 8],
-		[5, 8],
+		[13, 12],
+		[12, 12],
+		[11, 12],
+		[10, 12],
+		[9, 12],
 	]);
 });
 
 test.each([0, 0.999])('eating grows the snake, with roll %p', (roll) => {
-	const after = step(game({ food: [9, 8] }), roll);
+	const after = step(game({ food: [13, 12] }), roll);
 	expect(after.snake).toHaveLength(6);
 	expect(score(after)).toBe(1);
 	expect(after.food).not.toBeNull();
@@ -109,8 +109,8 @@ test('at most three turns wait', () => {
 test('two turns within one tick both happen, in order', () => {
 	const queued = turn(turn(newGame(), 'up'), 'left');
 	const first = step(queued, 0);
-	expect(first.snake[0]).toEqual([8, 7]);
-	expect(step(first, 0).snake[0]).toEqual([7, 7]);
+	expect(first.snake[0]).toEqual([12, 11]);
+	expect(step(first, 0).snake[0]).toEqual([11, 11]);
 });
 
 test('filling the board wins', () => {

@@ -1,5 +1,5 @@
-export const COLS = 28;
-export const ROWS = 16;
+export const COLS = 40;
+export const ROWS = 24;
 const START_LENGTH = 5;
 const MAX_TURNS = 3;
 
@@ -49,8 +49,8 @@ function pickFood(snake: readonly Cell[], roll: number): Cell | null {
 
 export function newGame(): Game {
 	return {
-		snake: Array.from({ length: START_LENGTH }, (_, i): Cell => [8 - i, 8]),
-		food: [19, 8],
+		snake: Array.from({ length: START_LENGTH }, (_, i): Cell => [12 - i, 12]),
+		food: [25, 12],
 		direction: 'right',
 		turns: [],
 		status: 'playing',

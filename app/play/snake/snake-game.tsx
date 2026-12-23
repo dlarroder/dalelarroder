@@ -6,15 +6,11 @@ import {
 	type MouseEvent,
 	type PointerEvent,
 	useEffect,
-	useEffectEvent,
-	useLayoutEffect,
 	useReducer,
 	useRef,
 } from 'react';
-import { flushSync } from 'react-dom';
 import ToyButton from '../toy-button';
 import {
-	type Cell,
 	COLS,
 	type Direction,
 	type Game,
@@ -25,7 +21,7 @@ import {
 	turn,
 } from './game';
 
-const TICK = 110;
+const TICK = 65;
 const SWIPE = 18;
 const KEY_GRACE = 600;
 
@@ -42,8 +38,6 @@ const KEYS: Record<string, Direction> = {
 
 interface State {
 	game: Game;
-	// Where the snake was a step ago, which is where it glides from
-	previous: readonly Cell[];
 	started: boolean;
 	running: boolean;
 }
@@ -58,32 +52,16 @@ function reducer(state: State, action: Action): State {
 	if (action.type === 'press') {
 		if (state.running) return state;
 		const game = state.game.status === 'playing' ? state.game : newGame();
-		const isNew = game !== state.game;
-		return {
-			game,
-			previous: isNew ? game.snake : state.previous,
-			started: true,
-			running: true,
-		};
+		return { game, started: true, running: true };
 	}
 	if (!state.running) return state;
 	if (action.type === 'pause') return { ...state, running: false };
 
-	if (action.type === 'turn') {
-		return { ...state, game: turn(state.game, action.direction) };
-	}
-	const game = step(state.game, action.roll);
-	return {
-		...state,
-		game,
-		previous: state.game.snake,
-		running: game.status === 'playing',
-	};
-}
-
-function newState(): State {
-	const game = newGame();
-	return { game, previous: game.snake, started: false, running: false };
+	const game =
+		action.type === 'turn'
+			? turn(state.game, action.direction)
+			: step(state.game, action.roll);
+	return { ...state, game, running: game.status === 'playing' };
 }
 
 function labelFor({ game, started }: State) {
@@ -94,55 +72,25 @@ function labelFor({ game, started }: State) {
 }
 
 export default function SnakeGame() {
-	const [state, dispatch] = useReducer(reducer, null, newState);
-	const { game, previous, running } = state;
-	const justAte = game.snake.length > previous.length;
+	const [state, dispatch] = useReducer(reducer, null, () => ({
+		game: newGame(),
+		started: false,
+		running: false,
+	}));
+	const { game, running } = state;
 	const label = labelFor(state);
 	const boardRef = useRef<HTMLButtonElement>(null);
-	const snakeRef = useRef<SVGGElement>(null);
-	const elapsed = useRef(0);
 	const swipeFrom = useRef<{ id: number; x: number; y: number } | null>(null);
 	const pressedWhileRunning = useRef(false);
 	const lastTick = useRef(Number.NEGATIVE_INFINITY);
 
-	function drawGlide() {
-		const left = 1 - Math.min(elapsed.current / TICK, 1);
-		game.snake.forEach(([x, y], index) => {
-			const [fromX, fromY] = previous[index] ?? [x, y];
-			snakeRef.current?.children[index].setAttribute(
-				'transform',
-				`translate(${(fromX - x) * left} ${(fromY - y) * left})`,
-			);
-		});
-	}
-	const draw = useEffectEvent(drawGlide);
-
-	useLayoutEffect(drawGlide);
-
 	useEffect(() => {
 		if (!running) return;
-		let active = true;
-		let last = performance.now();
-
-		function onFrame() {
-			if (!active) return;
-			const now = performance.now();
-			elapsed.current += now - last;
-			last = now;
-			if (elapsed.current >= TICK) {
-				elapsed.current %= TICK;
-				lastTick.current = now;
-				// The new squares and their glide have to land in the same frame
-				flushSync(() => dispatch({ type: 'step', roll: Math.random() }));
-			}
-			draw();
-			requestAnimationFrame(onFrame);
-		}
-
-		requestAnimationFrame(onFrame);
-		return () => {
-			active = false;
-		};
+		const timer = setInterval(() => {
+			lastTick.current = performance.now();
+			dispatch({ type: 'step', roll: Math.random() });
+		}, TICK);
+		return () => clearInterval(timer);
 	}, [running]);
 
 	useEffect(() => {
@@ -234,10 +182,10 @@ export default function SnakeGame() {
 						patternUnits='userSpaceOnUse'
 					>
 						<rect
-							x='0.45'
-							y='0.45'
-							width='0.1'
-							height='0.1'
+							x='0.43'
+							y='0.43'
+							width='0.14'
+							height='0.14'
 							fill='var(--contribution-0)'
 						/>
 					</pattern>
@@ -251,28 +199,17 @@ export default function SnakeGame() {
 							fill='var(--contribution-2)'
 						/>
 					)}
-					{justAte && (
+					{game.snake.map(([x, y], index) => (
 						<rect
-							x={game.snake[0][0] + 0.2}
-							y={game.snake[0][1] + 0.2}
-							width='0.6'
-							height='0.6'
-							fill='var(--contribution-2)'
+							key={`${x},${y}`}
+							data-head={index === 0 ? '' : undefined}
+							x={x + 0.05}
+							y={y + 0.05}
+							width='0.9'
+							height='0.9'
+							fill='var(--ink)'
 						/>
-					)}
-					<g ref={snakeRef}>
-						{game.snake.map(([x, y], index) => (
-							<rect
-								key={`${x},${y}`}
-								data-head={index === 0 ? '' : undefined}
-								x={x + 0.05}
-								y={y + 0.05}
-								width='0.9'
-								height='0.9'
-								fill='var(--ink)'
-							/>
-						))}
-					</g>
+					))}
 				</svg>
 				{!running && (
 					<span className='absolute inset-0 grid place-items-center'>
