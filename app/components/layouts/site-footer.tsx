@@ -10,6 +10,7 @@ const socials = [
 	{ label: 'github', href: 'https://github.com/dlarroder' },
 	{ label: 'twitter', href: 'https://x.com/dalelarroder' },
 	{ label: 'email', href: 'mailto:hi@dalelarroder.com' },
+	{ label: 'code', href: 'https://github.com/dlarroder/dalelarroder' },
 ];
 
 interface Props {
