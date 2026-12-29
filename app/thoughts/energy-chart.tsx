@@ -17,8 +17,8 @@ function toX(index: number) {
 	return (index / (days.length - 1)) * 100;
 }
 
-function toY(litres: number) {
-	return 100 - (litres / SCALE_MAX) * 100;
+function toY(liters: number) {
+	return 100 - (liters / SCALE_MAX) * 100;
 }
 
 function toPoints(values: number[]) {
@@ -32,7 +32,7 @@ export default function EnergyChart() {
 	return (
 		<figure className='mt-5 rounded-[10px] bg-tint p-4 text-sm sm:p-5'>
 			<table className='sr-only'>
-				<caption>Energy use per day, in litres per 100 km</caption>
+				<caption>Energy use per day, in liters per 100 km</caption>
 				<thead>
 					<tr>
 						<th scope='col'>Day</th>
@@ -65,14 +65,14 @@ export default function EnergyChart() {
 					</span>
 				</div>
 				<div className='relative mt-6 mr-4 mb-8 ml-9 h-60 sm:mr-6 sm:ml-12 sm:h-72'>
-					{GRIDLINES.map((litres) => (
+					{GRIDLINES.map((liters) => (
 						<div
-							key={litres}
+							key={liters}
 							className='absolute inset-x-0 border-line/50 border-t border-dotted'
-							style={{ top: `${toY(litres)}%` }}
+							style={{ top: `${toY(liters)}%` }}
 						>
 							<span className='absolute right-full mr-5 -translate-y-1/2 text-soft tabular-nums sm:mr-7'>
-								{litres}
+								{liters}
 							</span>
 						</div>
 					))}
