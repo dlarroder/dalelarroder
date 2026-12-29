@@ -34,6 +34,12 @@ test('calls a chart a chart', () => {
 	expect(convert('<EnergyChart />')).toEndWith(`[Chart](${url})\n`);
 });
 
+test('keeps the text inside an accordion', () => {
+	expect(
+		convert('<Accordion title="The math">\n\n1 + 1 = 2\n\n</Accordion>'),
+	).toEndWith('**The math**\n\n1 + 1 = 2\n');
+});
+
 test('makes site links and images absolute', () => {
 	expect(convert('[stats](/stats) ![x](/static/x.webp)')).toEndWith(
 		'[stats](https://example.com/stats) ![x](https://example.com/static/x.webp)\n',

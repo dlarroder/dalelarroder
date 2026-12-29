@@ -2,6 +2,8 @@ import { markCode } from './mark-code';
 
 const COMPONENT = /^\s*<[A-Z][^>]*\/>\s*$/;
 const CHART = /<\w+Chart\b/;
+const ACCORDION_START = /^<Accordion title="([^"]*)">$/;
+const ACCORDION_END = '</Accordion>';
 const SITE_LINK = /\]\((\/(?!\/)[^)]*)\)/g;
 
 type Post = {
@@ -17,6 +19,9 @@ export function toMarkdown(post: Post, url: string) {
 	const body = markCode(post.content)
 		.map(({ line, isCode }) => {
 			if (isCode) return line;
+			if (line === ACCORDION_END) return '';
+			const accordion = line.match(ACCORDION_START);
+			if (accordion) return `**${accordion[1]}**`;
 			if (COMPONENT.test(line)) {
 				return `[${CHART.test(line) ? 'Chart' : 'Interactive demo'}](${url})`;
 			}

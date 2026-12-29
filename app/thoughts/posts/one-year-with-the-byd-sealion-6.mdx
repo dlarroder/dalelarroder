@@ -27,11 +27,35 @@ If you think in km per liter, 3.5 L/100 km is about **28.6 km/L**. That's roughl
 
 That only counts the gas, though. Add in the electricity and, by my math, it's closer to 21 km/L.
 
+<Accordion title="How I got these numbers">
+
+- **Gas only:** 100 km ÷ 3.5 L = 28.6 km/L
+- **Gas for the year:** 6,915 km × 3.5 L ÷ 100 km = 242 L
+
+Counting the electricity takes one more step, because the BYD app adds it to the gas as liters without saying how. I worked it out from my last 50 km:
+
+- **What the app shows:** 5.1 L of gas and -2.0 kWh of electricity per 100 km, for a total of 4.5 L
+- **So the rate is:** (5.1 L - 4.5 L) ÷ 2.0 kWh = 0.3 L per kWh
+- **For the whole year:** 3.5 L + (3.9 kWh × 0.3 L) = 4.67 L per 100 km
+- **In km per liter:** 100 km ÷ 4.67 L = 21.4 km/L
+
+The app rounds everything to one decimal, so treat the 21 as an estimate.
+
+</Accordion>
+
 ## What the numbers say
 
 Some context first: for the first 10 months I lived in a condo and charged with [Evro](https://apps.apple.com/ph/app/evro/id6448589529), an app for finding and paying for EV chargers.
 
 **The battery did less of the work than you'd think.** 3.9 kWh/100 km adds up to about 270 kWh over the year. The battery holds 18.3 kWh, so that's only around 15 full batteries. BYD claims 100 km of electric range on each one, so even on paper that covers about 1,500 of my 6,915 km.
+
+<Accordion title="How I got 15 full batteries">
+
+- **Electricity for the year:** 6,915 km × 3.9 kWh ÷ 100 km = 270 kWh
+- **Full batteries:** 270 kWh ÷ 18.3 kWh = 14.8, so around 15
+- **Distance on paper:** 15 × 100 km = 1,500 km
+
+</Accordion>
 
 **You don't have to be perfect about plugging it in.** Gas covered most of the distance, and about 21 km/L with everything counted is still good for an SUV this size.
 
