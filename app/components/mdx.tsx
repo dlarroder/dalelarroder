@@ -1,4 +1,5 @@
 import { MDXContent } from '@content-collections/mdx/react';
+import EnergyChart from 'app/thoughts/energy-chart';
 import TooltipDemo from 'app/thoughts/tooltip-demo';
 import Link from 'next/link';
 import type { ComponentPropsWithoutRef } from 'react';
@@ -12,6 +13,7 @@ type BlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
 const h2ClassName = 'mt-16 font-medium first:mt-0 scroll-mt-20';
 
 export const components = {
+	EnergyChart,
 	TooltipDemo,
 	// The page title is the only h1, so a `#` heading in a post renders as h2
 	h1: ({ children, ...props }: HeadingProps) => (

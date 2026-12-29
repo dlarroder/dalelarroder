@@ -30,6 +30,10 @@ test('replaces components with a link to the post', () => {
 	);
 });
 
+test('calls a chart a chart', () => {
+	expect(convert('<EnergyChart />')).toEndWith(`[Chart](${url})\n`);
+});
+
 test('makes site links and images absolute', () => {
 	expect(convert('[stats](/stats) ![x](/static/x.webp)')).toEndWith(
 		'[stats](https://example.com/stats) ![x](https://example.com/static/x.webp)\n',
