@@ -23,6 +23,9 @@
 	--line: #a3a7ac;
 	--tint: #f1f2f4;
 
+	/* The BYD app's teal, for the chart in the Sealion 6 post */
+	--energy: #22d3b2;
+
 	--contribution-0: #eeeff1;
 	--contribution-1: #cdd0d4;
 	--contribution-2: #9a9ea4;
@@ -50,6 +53,7 @@
 	--color-soft: var(--soft);
 	--color-line: var(--line);
 	--color-tint: var(--tint);
+	--color-energy: var(--energy);
 
 	--font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 	--font-serif: var(--font-caslon), ui-serif, Georgia, serif;
