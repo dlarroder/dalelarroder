@@ -97,6 +97,23 @@ export const components = {
 	pre: (props: ComponentPropsWithoutRef<'pre'>) => (
 		<pre className='overflow-x-auto p-4 text-sm leading-6 sm:p-5' {...props} />
 	),
+	table: (props: ComponentPropsWithoutRef<'table'>) => (
+		<div className='mt-5 overflow-x-auto'>
+			<table className='w-full text-left tabular-nums' {...props} />
+		</div>
+	),
+	th: (props: ComponentPropsWithoutRef<'th'>) => (
+		<th
+			className='border-line border-b py-2 pr-4 align-bottom font-medium last:pr-0'
+			{...props}
+		/>
+	),
+	td: (props: ComponentPropsWithoutRef<'td'>) => (
+		<td
+			className='border-line border-b py-2 pr-4 align-top first:text-soft last:pr-0'
+			{...props}
+		/>
+	),
 	blockquote: (props: BlockquoteProps) => (
 		<blockquote
 			className='mt-5 border-line border-l pl-5 text-soft'
