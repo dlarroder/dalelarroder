@@ -544,4 +544,54 @@ export const features: Feature[] = [
 			);
 		},
 	},
+	{
+		name: 'accordion',
+		path: '/thoughts/one-year-with-the-byd-sealion-6',
+		files: ['app/thoughts/accordion.tsx'],
+		viewports: ['desktop', 'phone'],
+		async run({ page, check, shot }) {
+			const accordion = page.locator('article details, main details').first();
+			await accordion.scrollIntoViewIfNeeded();
+			const toggle = () =>
+				accordion.evaluate(async (details: HTMLDetailsElement) => {
+					const heights = [details.offsetHeight];
+					details.querySelector('summary')?.click();
+					const start = performance.now();
+					while (performance.now() - start < 600) {
+						await new Promise(requestAnimationFrame);
+						heights.push(details.offsetHeight);
+					}
+					return heights;
+				});
+			const between = (heights: number[]) => {
+				const ends = [heights[0], heights[heights.length - 1]];
+				return new Set(
+					heights.filter(
+						(height) =>
+							height > Math.min(...ends) && height < Math.max(...ends),
+					),
+				).size;
+			};
+
+			const reduced = await page.evaluate(
+				() => matchMedia('(prefers-reduced-motion: reduce)').matches,
+			);
+			const moves = (heights: number[]) =>
+				reduced ? between(heights) === 0 : between(heights) >= 5;
+			const manner = reduced ? 'at once' : 'smoothly';
+			const closed = await accordion.evaluate(
+				(details) => details.clientHeight,
+			);
+			const opening = await toggle();
+			check(`opens ${manner}`, moves(opening), `${between(opening)} steps`);
+			await shot('open');
+			const closing = await toggle();
+			check(`closes ${manner}`, moves(closing), `${between(closing)} steps`);
+			check(
+				'closes all the way',
+				closing[closing.length - 1] === closed,
+				`${closing[closing.length - 1]}px, was ${closed}px`,
+			);
+		},
+	},
 ];
