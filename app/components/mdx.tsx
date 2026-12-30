@@ -103,7 +103,10 @@ export const components = {
 	),
 	table: (props: ComponentPropsWithoutRef<'table'>) => (
 		<div className='mt-5 overflow-x-auto'>
-			<table className='w-full text-left tabular-nums' {...props} />
+			<table
+				className='w-full text-left tabular-nums max-sm:text-xs'
+				{...props}
+			/>
 		</div>
 	),
 	th: (props: ComponentPropsWithoutRef<'th'>) => (
