@@ -21,13 +21,16 @@ I came out of it with three apps. One is out, and two are waiting on Apple:
 
 It went more or less like this for each app:
 
-1. Talk the idea through with Claude until there's a written design.
-2. Approve the design, and have it turned into a step-by-step plan.
-3. Let agents work through the plan, writing tests as they go.
-4. Have the result reviewed, and fix what the review finds.
-5. Try it on my phone, and go again.
+1. **Talk it through.** I go back and forth with Claude on the idea until there's a written spec: what the app does, what it doesn't do, and how it's built.
+2. **Ask for four designs.** I have the agent design the screens with [Impeccable](https://impeccable.style), a skill that teaches it good design and steers it away from the usual AI look. I ask for four different versions, not one.
+3. **Pick one and steer.** I choose the one that looks good, then keep nudging it until it feels right.
+4. **Plan and build.** The spec and the design become a step-by-step plan with [Superpowers](https://github.com/obra/superpowers), another set of skills. Agents work through it and write tests as they go.
+5. **Review and fix.** The result gets reviewed, and the agents fix what the review finds.
+6. **Try it on my phone.** Whatever feels off goes back into the loop.
 
-My job was mostly the first two steps and the last one. I decided what to build and whether it felt right.
+Asking for four designs made the biggest difference. With one design, all I can say is "make it better". With four next to each other, I can point at the one I like and say why.
+
+Steering can take you far from where you started, too. Clemora's logo was a gold coin before it turned into a clementine.
 
 I also took it further on [TypeZap](https://typezap.app/), a typing game I've been working on since June, and set up a small software factory there. I label an issue as ready, and one agent picks it up and opens a pull request. A second agent reviews it in a separate session, so nobody grades their own homework. Then a plain script, with no AI in it, decides if the change is safe enough to merge without me.
 
