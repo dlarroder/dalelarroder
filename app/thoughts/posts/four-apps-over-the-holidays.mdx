@@ -1,0 +1,90 @@
+---
+title: 'Four apps over the holidays'
+publishedAt: '2027-01-04'
+summary: 'I upgraded to Claude Max for Christmas and spent a two-week break building and publishing four apps with agents. Building them was the quick part.'
+blurb: 'building them was the quick part.'
+---
+
+## A gift for myself
+
+This Christmas I gave myself a present: I upgraded my personal Claude subscription from Pro to Max. I had a two-week break coming up, and I wanted to see how far agents could take an app, end to end. Not just writing the code, but everything from the first idea to the App Store.
+
+I came out of it with four apps. Two are out, and two are waiting on Apple:
+
+- **[Lampwright](https://lampwright.larroder.app/lesson)**, a daily logic puzzle. Out on iPhone and the web.
+- **[TypeZap](https://typezap.app/)**, a typing game where you race other people. Out on the web.
+- **[Keebshelf](https://keebshelf.com/)**, a shelf for your mechanical keyboards. In App Store review.
+- **[Clemora](https://clemora.app/)**, an expense log. In App Store review.
+
+![App Store screenshots of Keebshelf, Clemora and Lampwright, side by side](/static/blog/apps/three-apps.webp)
+
+## The loop
+
+It went more or less like this for each new app:
+
+1. Talk the idea through with Claude until there's a written design.
+2. Approve the design, and have it turned into a step-by-step plan.
+3. Let agents work through the plan, writing tests as they go.
+4. Have the result reviewed, and fix what the review finds.
+5. Try it on my phone, and go again.
+
+My job was mostly the first two steps and the last one. I decided what to build and whether it felt right.
+
+On TypeZap I took it further and set up a small software factory. I label an issue as ready, and one agent picks it up and opens a pull request. A second agent reviews it in a separate session, so nobody grades their own homework. Then a plain script, with no AI in it, decides if the change is safe enough to merge without me.
+
+I ran it for one night, in a practice mode where the script only says what it would have done. Three pull requests went through it. On the first one, the reviewer sent the builder back to add two missing tests. On the last one, the script said it would have merged it. I still pressed the button myself.
+
+## The apps
+
+### Keebshelf
+
+If you build keyboards, you end up with a few of them, and you forget what's inside each one. Keebshelf keeps the parts, the photos and the history of every board. You can also record how a board sounds, change something, and play the before and after back to back.
+
+I made the first commit at 5:35 PM on Christmas Day, and sent it to Apple at 11:49 that night.
+
+### Clemora
+
+This one began on Christmas Eve as something much smaller: a way for Claude to log my expenses for me. Then it got an iPhone app. Then it stopped needing a server at all, and now everything stays on your phone, or in your own iCloud if you turn on syncing.
+
+You type what you bought like you're sending a text, and it works out the rest. It was called Splurgeon for its first five days.
+
+### Lampwright
+
+You get a dark grid and some lanterns, and you have to light every square without two lanterns shining on each other. There's a new puzzle every day, and you never have to guess.
+
+The [lesson](https://lampwright.larroder.app/lesson) takes you through it by playing, and it runs in your browser.
+
+### TypeZap
+
+TypeZap is the odd one out, because I started it in June. I didn't touch it at all in September or October. The break is when it finally got the things a real game needs: a daily challenge, password resets, a privacy policy, and a way to delete your account.
+
+You can race someone 1v1, climb the ranked ladder, or just try to beat your own best run.
+
+## Building was the quick part
+
+The agents were good at the part I expected to take the longest. So the slow part moved somewhere else.
+
+Lampwright is the best example. I started on December 27, and by the end of that night the game, the accounts and the syncing were working. Then came the rest of the list:
+
+- The Paid Apps agreement, with bank and tax details
+- A privacy policy, and a privacy label that says what the app collects
+- Screenshots, a description and keywords for the store page
+- A support page with a real email address
+- Keys for signing in with Apple, and more keys for purchases
+- Picking countries, which meant leaving out mainland China and Vietnam, where games need a local license
+
+None of it is difficult. There's just a lot of it, and a lot of it can't be handed to an agent, because it's your name, your bank account and your signature.
+
+## Then you wait for Apple
+
+Apple sent Keebshelf back the next morning, asking for changes. Lampwright came back too. They wanted a video of the app and answers to seven questions, so I sent those over and submitted it again.
+
+It was approved on the morning of January 1. I released it that same day, which is a pretty good way to start a year.
+
+## What I'd tell myself two weeks ago
+
+- **Do the paperwork first.** You can fill in the agreements and tax forms before you write any code.
+- **Expect the first no.** Both apps I've heard back on were sent back first. It's a list of things to fix, not a verdict.
+- **Spend the time on the design.** Agents build what you wrote down, so that's where your attention counts the most.
+
+Lampwright and TypeZap are ready to play now. Keebshelf and Clemora should follow once Apple says yes.
